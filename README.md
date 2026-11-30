@@ -10,6 +10,7 @@ To view it online, turn on GitHub Pages (Settings → Pages → deploy from the 
 
 ## What you can try
 
+- **Onboarding (first screen):** Google or phone sign-up → your details → join your society → list your first item with the AI camera scan → "You're all set". Replay it from Profile → Replay onboarding, or with the "Onboarding" button in the demo controls
 - **Borrower journey:** discover → request → chat → live-camera pickup → countdown → extend → live-camera return → celebration
 - Community asks and giveaways, Inbox, Profile settings, and onboarding
 - **Lender flow:** wireframes L1–L6
