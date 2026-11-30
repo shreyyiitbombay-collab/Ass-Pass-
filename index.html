@@ -516,7 +516,7 @@ textarea::placeholder,input::placeholder{color:var(--i500)}
 
 /* ===== fixes: nothing may be pushed off the bottom of a short phone screen ===== */
 .camsheet{min-height:0}
-.vf{height:clamp(200px,40%,360px)}
+.vf{height:clamp(240px,46%,360px)}
 .screen>.pad[style*="flex:1"]{min-height:0;overflow-y:auto}
 .celeb{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .celeb::-webkit-scrollbar{display:none}
@@ -531,6 +531,7 @@ textarea::placeholder,input::placeholder{color:var(--i500)}
 @media (max-width:520px){
   .celeb>button[data-act="skipConfetti"]{top:calc(var(--sat) + 6px)!important}
 }
+@media (max-height:620px){.obcollage{zoom:.56}.wordmark{font-size:44px!important;line-height:48px!important}}
 </style>
 </head>
 <body>
@@ -658,12 +659,12 @@ function left(ms){ const a=Math.abs(ms); const d=Math.floor(a/DAY), h=Math.floor
 function ago(t){ const m = Math.round((now()-t)/MIN); if(m<1) return 'just now'; if(m<60) return `${m} min ago`; const h=Math.round(m/60); if(h<24) return `${h}h ago`; return `${Math.round(h/24)}d ago`; }
 
 /* ---------------- persisted state ---------------- */
-const KEY = 'aaspaas-proto-v10';
+const KEY = 'aaspaas-proto-v11';
 let db, ui;
 function seed(){
   const t = Date.now();
   return {
-    offset:0, onboarded:false, nearby:false, radius:'1 km',
+    offset:0, onboarded:false, societyPending:false, me:null, nearby:false, radius:'1 km',
     requests:[], borrows:[
       {id:'b-game',itemId:'game',lender:'meera',start:t-22*H,due:t+1*H+52*MIN,pickupPhoto:'boardgame',pickupAt:t-22*H,status:'active'},
       {id:'b-novels',itemId:'novels',lender:'neha',start:t-20*DAY,due:t-18*DAY,pickupPhoto:'books',status:'done',returnedAt:t-18*DAY-2*H,onTime:true},
@@ -699,6 +700,7 @@ function seed(){
 function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.borrows) return s; }catch(e){} return seed(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
 db = load();
+if(db.me){ PEOPLE.me.block = db.me.block; PEOPLE.me.flat = db.me.flat; }
 db.borrows.forEach(b=>{ if(b.status==='returned') b.status='done'; });
 db.requests.forEach(r=>{ if(r.status==='active' && !db.borrows.some(b=>b.reqId===r.id && b.status==='active')) r.status='returned'; });
 ui = { tab:'home', stack:[], sheet:null, q:'', sel:[], toastT:null, cam:{}, ret:{}, req:{}, ext:{}, draft:null, seg:{mystuff:'borrowed',community:'ask',inbox:'requests'} };
@@ -1125,7 +1127,7 @@ S.profile = () => {
   return `<div class="screen">${SB()}${backHeader('Profile')}
   <div class="scroll"><div class="pad" style="padding-bottom:24px">
     <div class="col" style="align-items:center;text-align:center;margin-top:8px"><button class="avatar s72" data-longpress="demo" data-act="noop" aria-label="Long-press for demo controls">SS</button><h1 class="h2" style="margin-top:12px">${me.name}</h1>
-      <div class="cap cs row" style="gap:4px;margin-top:4px">${ic('shield-check',14)}Society verified · ${me.block}, ${SOCIETY}</div></div>
+      ${db.societyPending ? `<div class="cap cw row" style="gap:4px;margin-top:4px;font-weight:600">${ic('hourglass',14)}Verification pending · neighbours are confirming</div>` : `<div class="cap cs row" style="gap:4px;margin-top:4px">${ic('shield-check',14)}Society verified · ${me.block}, ${SOCIETY}</div>`}</div>
     <div class="facts" style="margin-top:20px;text-align:center;background:var(--card);border:1px solid var(--line)">
       <div><div class="h3">${me.lends}</div><div class="cap c6">lends</div></div><div><div class="h3">${me.borrows+db.borrows.filter(b=>b.mine&&b.status==='done').length}</div><div class="cap c6">borrows</div></div><div><div class="h3">${me.since}</div><div class="cap c6">member since</div></div></div>
     <div class="ovl" style="margin:24px 0 10px">Your capsules</div>
@@ -1151,7 +1153,7 @@ function settingsRows(){ const d = prefs(); const on = NOTIF.filter(([k])=>d.not
           ['hidden','shield-check','Hidden from', d.hiddenFrom.length ? d.hiddenFrom.map(x=>person(x).first).join(', ') : 'Nobody'],
           ['notif','bell','Notifications', on===NOTIF.length ? 'All on' : on===0 ? 'All off' : `${on} of ${NOTIF.length} on`],
           ['society','map-pin','Society',SOCIETY],
-          ['phone','phone','Phone number', d.calls ? 'Never shared · in-app calls on' : 'Never shared · in-app calls off']]; }
+          ['phone','phone','Account & calls', d.calls ? 'Google · in-app calls on' : 'Google · in-app calls off']]; }
 function shPset({k}){ const d = prefs();
   const tick = on => `<span class="cb-box ${on?'on':''}">${on?ic('check',14,'stroke-width="3"'):''}</span>`;
   const plist = (key, sub) => `<div class="card" style="margin-top:14px">${NEIGHBOURS.map(id=>{ const p=person(id), on=d[key].includes(id); return `<button class="srow" data-act="psetP" data-key="${key}" data-p="${id}" role="checkbox" aria-checked="${on}"><span class="avatar s36">${p.ini}</span><span class="grow ts">${esc(p.name)}<span class="cap c6" style="display:block;font-weight:500">${p.block}${sub?` · ${sub(p)}`:''}</span></span>${tick(on)}</button>`;}).join('')}</div>`;
@@ -1159,18 +1161,18 @@ function shPset({k}){ const d = prefs();
   if(k==='hidden') return sheetWrap(`<h2 class="h2" style="margin-top:6px">Hidden from</h2><p class="bs c6 m0" style="margin-top:6px">These people never see your items or Asks, and are never told. You can still borrow from them.</p>${plist('hiddenFrom')}`,{label:'Hidden from'});
   if(k==='notif') return sheetWrap(`<h2 class="h2" style="margin-top:6px">Notifications</h2><p class="bs c6 m0" style="margin-top:6px">Pick what pings your phone. Everything still shows in Inbox.</p>
     <div class="card" style="margin-top:14px">${NOTIF.map(([nk,t])=>`<button class="srow" data-act="psetN" data-n="${nk}" role="switch" aria-checked="${d.notif[nk]}"><span class="grow bm">${t}</span><span class="toggle ${d.notif[nk]?'on':''}"></span></button>`).join('')}</div>`,{label:'Notifications'});
-  if(k==='phone') return sheetWrap(`<h2 class="h2" style="margin-top:6px">Phone number</h2>
-    <div class="card row" style="padding:14px;margin-top:14px"><span class="cb">${ic('phone',20)}</span><div class="grow"><div class="ts">+91 98XXX X2345</div><div class="cap cs">Verified</div></div></div>
-    <div class="note sunk" style="margin-top:12px;color:var(--i900)">${ic('shield-check',16)}<span>Your number is never shown to neighbours. Calls go through the app, and neither side sees the other’s number.</span></div>
-    <div class="card" style="margin-top:12px"><button class="srow" data-act="psetCalls" role="switch" aria-checked="${d.calls}"><span class="grow"><span class="ts" style="display:block">Allow in-app calls</span><span class="cap c6">Only from people whose request you accepted</span></span><span class="toggle ${d.calls?'on':''}"></span></button></div>`,{label:'Phone number'});
+  if(k==='phone') return sheetWrap(`<h2 class="h2" style="margin-top:6px">Account & calls</h2>
+    <div class="card row" style="padding:14px;margin-top:14px;gap:12px"><span style="width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;flex:none">${GLOGO(22)}</span><div class="grow"><div class="ts">shrestha@example.com</div><div class="cap cs row" style="gap:4px">${ic('check',12)}Signed in with Google</div></div></div>
+    <div class="note sunk" style="margin-top:12px;color:var(--i900)">${ic('shield-check',16)}<span>Neighbours never see your email. Calls happen inside the app, so nobody needs your phone number.</span></div>
+    <div class="card" style="margin-top:12px"><button class="srow" data-act="psetCalls" role="switch" aria-checked="${d.calls}"><span class="grow"><span class="ts" style="display:block">Allow in-app calls</span><span class="cap c6">Only from people whose request you accepted</span></span><span class="toggle ${d.calls?'on':''}"></span></button></div>`,{label:'Account and calls'});
   return '';
 }
 /* Onboarding -------------------------------------------------------------- */
-/* Onboarding: account → details → society → first item → done ------------ */
-const OB_STAGE = {phone:0,otp:0,details:0,society:1,wait:1,lendIntro:2,ai:2,cond:2,who:2,review:2};
-const OB_LABEL = ['Account','Your society','First item'];
+/* Onboarding: Google → your flat → scan your first item → publish ---------- */
+const OB_STAGE = {society:0,scan:1,review:2};
+const OB_LABEL = ['Your flat','Scan an item','Publish'];
 const initials = n => (n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-function ob(){ return ui.ob || (ui.ob = {hist:[], method:null, phone:'98765 12345', otp:'', autoFilled:false, verified:false, name:'', mode:'both', link:'aaspaas.app/join/green-park', block:'A', flat:'A-102', approved:false, approvals:0, shot:null, scanning:false, listed:false, photo:null}); }
+function ob(){ return ui.ob || (ui.ob = {hist:[], name:'', email:'', block:'A', flat:'A-102', shot:null, shotAt:null, scanning:false, gLoading:false, more:false}); }
 const GLOGO = (sz=20) => `<svg width="${sz}" height="${sz}" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
 function obHead(step, title, sub){
   const st = OB_STAGE[step];
@@ -1197,128 +1199,46 @@ S.onb = ({step='welcome'}) => {
       </div>
       <div class="wordmark" style="font-size:54px;line-height:58px;margin-top:14px">AAS PAAS</div>
       <p class="h2" style="margin:6px 0 0;font-size:22px;line-height:28px">Borrow it from next door.</p>
-      <p class="br c6" style="margin:8px 0 0">Drills, tents, Catan and more. Free, from verified neighbours in your society.</p>
+      <div class="fpost bg-lime row" style="margin-top:16px;padding:12px;gap:12px"><span style="width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none">${ic('house',20)}</span><div class="grow"><div class="ts">You’re invited to ${SOCIETY}</div><div class="cap" style="opacity:.8">186 neighbours · free to borrow, always</div></div></div>
     </div></div>
-    <div style="padding:12px 20px 0"><button class="btn sec full" style="background:#fff;gap:10px" data-act="obGoogle">${GLOGO()}Continue with Google</button>
-      <button class="btn pri full" style="margin-top:10px" data-act="obGo" data-s="phone" data-m="phone">${ic('phone',18)}Continue with phone</button>
-      <p class="cap c4" style="text-align:center;margin:12px 0 0">By continuing you agree to the community rules. No fees, ever.</p></div>${HI()}</div>`,
+    <div style="padding:12px 20px 0"><button class="btn pri full" style="gap:10px" data-act="obGoogle"><span style="width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none">${GLOGO(18)}</span>Continue with Google</button>
+      <p class="cap c6" style="text-align:center;margin:12px 0 0">Just your name and photo. No password, no phone number.</p></div>${HI()}</div>`,
 
-  phone: () => obScr(`${obHead('phone','What’s your number?','We send a one-time code. Neighbours never see your number.')}
-    <div class="pad" style="flex:1;padding-top:22px"><div class="row" style="gap:10px"><span class="field" style="width:84px;justify-content:center;font-size:16px">+91</span><input class="inp grow" style="height:52px;font-size:17px;font-weight:600;letter-spacing:.04em" inputmode="tel" autocomplete="tel-national" data-input="ob.phone" value="${esc(o.phone)}" aria-label="Mobile number"></div>
-    <div class="note sunk" style="margin-top:14px;color:var(--i900)">${ic('shield-check',16)}<span>Calls happen inside the app, so your number stays private.</span></div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obSendOtp" ${o.phone.replace(/\D/g,'').length>=10?'':'disabled'}>Send code</button>`)}`),
-
-  otp: () => { const st = o.verified ? 'ok' : o.verifying ? 'ver' : o.autoFilled ? 'fill' : 'wait';
-    return obScr(`${obHead('otp','Enter the code',`Sent to +91 ${esc(o.phone)}. <button class="cb" style="font-weight:600" data-act="obGo" data-s="phone">Change</button>`)}
-    <div class="pad" style="flex:1;padding-top:24px">
-      <label class="otp" aria-label="6-digit code">${[0,1,2,3,4,5].map(i=>`<span class="ob ${o.otp.length===i&&!o.verified?'cur':''} ${o.otp[i]?'fill':''}" style="${o.verified?'background:var(--lime);box-shadow:none':''}">${o.otp[i]||''}</span>`).join('')}<input id="otpin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-input="ob.otp" value="${esc(o.otp)}" aria-label="6-digit code" ${o.verified||o.verifying?'readonly':''}></label>
-      <p class="bs row ${st==='ok'?'cs':st==='wait'?'c6':'c6'}" style="margin:18px 0 0;gap:8px;font-weight:600" role="status">${st==='ok'?`${ic('check',16)}Verified`:st==='ver'?`<span class="spin" style="width:14px;height:14px"></span>Verifying…`:st==='fill'?`${ic('check',16)}Code read from SMS`:`<span class="spin" style="width:14px;height:14px"></span>Waiting for the SMS…`}</p>
-      <button class="link" data-act="obResend" style="margin-top:6px" ${o.verified?'disabled hidden':''}>Resend code</button></div>
-    ${HI()}`); },
-
-  details: () => obScr(`${obHead('details', o.method==='google'?'Is this you?':'Tell neighbours who you are','They see your first name and block. Never your number.')}
-    <div class="scroll"><div class="pad" style="padding-top:20px;padding-bottom:12px">
-      <div class="col" style="align-items:center"><label class="obava" aria-label="Add a profile photo">${o.photo?`<img src="${o.photo}" alt="Your profile photo">`:esc(initials(o.name)||'?')}<span class="cam">${ic('camera',16)}</span><input type="file" accept="image/*" capture="user" data-file="obphoto" hidden></label>
-      ${o.method==='google'?`<span class="cap c6 row" style="gap:6px;margin-top:10px">${GLOGO(14)}Filled in from your Google account</span>`:`<span class="cap c6" style="margin-top:10px">Add a photo so neighbours recognise you</span>`}</div>
-      <div class="ovl" style="margin:20px 0 8px">Full name</div><input class="inp" data-input="ob.name" value="${esc(o.name)}" placeholder="e.g. Shrestha Sharma" autocomplete="name" aria-label="Full name">
-      ${o.method==='google'?`<div class="ovl" style="margin:16px 0 8px">Mobile number</div><input class="inp" data-input="ob.phone" value="${esc(o.phone)}" inputmode="tel" aria-label="Mobile number"><p class="cap c6" style="margin:6px 0 0">For in-app calls only. We’ll verify it with a code.</p>`:''}
-    </div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obDetails" ${o.name.trim().length>1 && o.phone.replace(/\D/g,'').length>=10?'':'disabled'}>Continue</button>`)}`),
-
-  society: () => { const found = /green-?park/i.test(o.link);
-    return obScr(`${obHead('society','Join your society','Paste the invite link from your society’s group chat.')}
-    <div class="scroll"><div class="pad" style="padding-top:20px;padding-bottom:12px">
-      <div class="ovl" style="margin:0 0 8px">Invite link</div><input class="inp" data-input="ob.link" value="${esc(o.link)}" aria-label="Society invite link" autocomplete="off">
-      ${found ? `<div class="fpost bg-lime row" style="margin-top:12px;padding:12px"><span style="width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center">${ic('house',22)}</span><div class="grow"><div class="ts">${SOCIETY}</div><div class="cap" style="opacity:.75">Sector 21 · 186 neighbours · verified</div></div>${ic('check',20)}</div>`
-        : `<div class="note warn" style="margin-top:12px">${ic('info',16)}<span>No society found for that link. Ask your society admin for a fresh one.</span></div>`}
-      <div class="ovl" style="margin:20px 0 8px">Your block</div><div class="row" style="gap:8px;flex-wrap:wrap">${chipRow([['A','A Block'],['B','B Block'],['C','C Block'],['D','D Block']],'obSet','block',o.block)}</div>
-      <div class="ovl" style="margin:18px 0 8px">Flat number</div><input class="inp" data-input="ob.flat" value="${esc(o.flat)}" aria-label="Flat number">
+  society: () => obScr(`${obHead('society', `Hi ${esc((o.name||'there').split(' ')[0])}! Which flat are you in?`, 'Two neighbours confirm you live here. You can start borrowing right away.')}
+    <div class="scroll" style="flex:1"><div class="pad" style="padding-top:18px;padding-bottom:12px">
+      <div class="fpost bg-lime row" style="padding:12px;gap:12px"><span style="width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none">${ic('house',22)}</span><div class="grow"><div class="ts">${SOCIETY}</div><div class="cap" style="opacity:.8">From your invite link</div></div>${ic('check',20)}</div>
+      <div class="ovl" style="margin:22px 0 8px">Your block</div><div class="row" style="gap:8px;flex-wrap:wrap">${chipRow([['A','A Block'],['B','B Block'],['C','C Block'],['D','D Block']],'obSet','block',o.block)}</div>
+      <div class="ovl" style="margin:20px 0 8px">Flat number</div><input class="inp" data-input="ob.flat" value="${esc(o.flat)}" aria-label="Flat number" autocomplete="off">
       <p class="cap c6" style="margin:8px 0 0">Neighbours only see your block. Your flat is shared just with people whose request you accept.</p>
     </div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obGo" data-s="wait" ${found && o.flat.trim()?'':'disabled'}>Ask to join</button>`)}`); },
-
-  wait: () => obScr(`${obHead('wait', o.approved?'You’re in!':'Waiting for approval', o.approved?`Welcome to ${SOCIETY}.`:'The society admin, or two members who already joined, approve you. Usually a few minutes.')}
-    <div class="pad" style="flex:1;padding-top:26px">
-      <div class="col" style="align-items:center"><div style="width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:${o.approved?'var(--lime)':'var(--sun)'};transition:background .3s">${o.approved?ic('shield-check',46):`<span class="anim-fade">${ic('hourglass',44)}</span>`}</div>
-        ${o.approved?`<div class="cap cs row" style="gap:4px;margin-top:14px;font-weight:600">${ic('shield-check',14)}Society verified · ${o.block} Block</div><div style="margin-top:10px">${capsule('New Neighbour')}</div>`:''}</div>
-      <div class="card" style="margin-top:24px">${[['meera',1],['rahul',2]].map(([pid,n])=>{ const p=person(pid), ok=o.approvals>=n; return `<div class="srow"><span class="avatar s36">${p.ini}</span><span class="grow"><span class="ts" style="display:block">${esc(p.name)}</span><span class="cap c6">${p.block} · member since ${p.since}</span></span>${ok?`<span class="tag ok">${ic('check',14)}Approved</span>`:`<span class="tag mute"><span class="spin" style="width:11px;height:11px"></span>Reviewing</span>`}</div>`;}).join('')}</div>
-    </div>
-    ${obFoot(o.approved?`<button class="btn pri full" data-act="obGo" data-s="lendIntro">Continue</button>`:`<button class="btn full" disabled>Waiting for 2 approvals…</button>`)}`),
-
-  lendIntro: () => obScr(`${obHead('lendIntro','Got something sitting idle?','List your first item now. Neighbours borrow it for free, and you stay in control.')}
-    <div class="scroll"><div class="pad col" style="padding-top:20px;gap:12px;padding-bottom:12px">
-      ${[['lime','camera','Live photos at every handover','So nobody argues about scratches later'],['sun','shield-check','You approve every request','Choose who sees it, and for how long'],['lilac','heart','No money, ever','No fees, no deposits, no rent']].map(([t,i,a,b])=>`<div class="fpost bg-${t} row" style="padding:14px"><span style="width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none">${ic(i,20)}</span><div><div class="ts">${a}</div><div class="cap" style="opacity:.75">${b}</div></div></div>`).join('')}
-    </div></div>
-    <div style="padding:12px 20px 0"><button class="btn pri full" data-act="obStartItem">${ic('camera',18)}List an item</button><button class="btn ghost full" style="margin-top:4px" data-act="obSkipItem">Skip, I’ll borrow first</button></div>${HI()}`),
+    ${obFoot(`<button class="btn pri full" data-act="obJoin" ${o.flat.trim()?'':'disabled'}>Join ${esc(SOCIETY.replace(' Society',''))}</button>`)}`),
 
   scan: () => { const c = ui.cam; return `<div class="screen dark">${SB(true)}
-    <div class="camtop"><button class="sqbtn darkb" data-act="obBack" aria-label="Back">${ic('chevron-left',20)}</button><div class="grow"><div class="h3" style="color:#fff">Scan your item</div><div class="cap" style="color:var(--i400)">Step 3 of 3 · First item</div></div></div>
+    <div class="camtop"><button class="sqbtn darkb" data-act="obBack" aria-label="Back">${ic('chevron-left',20)}</button><div class="grow"><div class="h3" style="color:#fff">List your first item</div><div class="cap" style="color:var(--i400)">Step 2 of 3 · One photo, AI does the typing</div></div></div>
     <div class="vf" id="vf" style="flex:1;height:auto">
       ${o.shot ? `<img src="${photoSrc(o.shot)}" alt="Your item">` : c.stream ? `<video id="vid" autoplay playsinline muted></video>` : c.noCam ? `<img src="${IMG.tent}" alt="Demo photo (no camera available)">` : `<div style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#111"><span class="row bs" style="gap:8px"><span class="spin"></span>Starting camera…</span></div>`}
       <span class="live"><span class="d"></span>LIVE · ${stamp(now())}</span>
       <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
       ${o.scanning ? `<div class="scanning"><span class="sline"></span><span class="pillmsg">${ic('zap',16)}AI is looking at your item…</span></div>`
-        : `<button class="shutter" data-act="obShoot" aria-label="Take photo"></button><span class="camonly" style="bottom:12px">${c.noCam?`${ic('info',14)}No camera here, using a demo photo`:`${ic('camera',16)}Point at the item. AI fills in the rest.`}</span>`}
+        : `<button class="shutter" data-act="obShoot" aria-label="Take photo"></button><span class="camonly" style="bottom:12px">${c.noCam?`${ic('info',14)}No camera here, using a demo photo`:`${ic('camera',16)}Live camera only, no gallery`}</span>`}
     </div>
-    <div class="row" style="justify-content:center;gap:10px;padding:14px 20px 0"><span class="tag" style="background:var(--sun);color:var(--i900)">${ic('zap',14)}AI scan</span><span class="cap" style="color:var(--i400)">Live camera only, no gallery</span></div>
+    <p class="cap" style="color:var(--i400);text-align:center;margin:12px 20px 0">Easy first picks: a drill, ladder, board game or book</p>
     ${HI(true)}</div>`; },
 
-  ai: () => obScr(`${obHead('ai','Here’s what AI found','It’s a best guess. Fix anything that’s off.')}
-    <div class="scroll"><div class="pad" style="padding-top:18px;padding-bottom:12px">
-      <div class="row" style="gap:14px"><img class="thumb" src="${photoSrc(o.shot)}" alt="Your item" style="width:84px;height:84px;border-radius:18px"><div><span class="tag" style="background:var(--sun);color:var(--i900)">${ic('zap',14)}AI draft</span><div class="cap c6" style="margin-top:6px">Photo taken ${stamp(o.shotAt||now())}</div></div></div>
-      <div class="ovl" style="margin:20px 0 8px">Name</div><input class="inp" data-input="draft.name" value="${esc(d.name)}" aria-label="Item name">
-      <div class="ovl" style="margin:18px 0 8px">Category</div><div class="catcar" style="gap:8px;padding-bottom:2px">${CATS.filter(c=>c.id!=='kits').map(c=>`<button class="chip ${d.cat===c.id?'on':''}" style="flex:none" data-act="wf" data-k="cat" data-v="${c.id}">${c.label}</button>`).join('')}</div>
-      <div class="ovl" style="margin:18px 0 8px">Parts · these become the return checklist</div>
+  review: () => obScr(`${obHead('review','Looks right?','AI filled this in from your photo. Fix anything off, then publish.')}
+    <div class="scroll" style="flex:1"><div class="pad" style="padding-top:16px;padding-bottom:12px">
+      <div class="row" style="gap:12px;align-items:center"><img class="thumb" src="${photoSrc(o.shot)}" alt="Your item" style="width:76px;height:76px;border-radius:18px"><div class="grow"><span class="tag" style="background:var(--sun);color:var(--i900)">${ic('zap',14)}AI draft</span><input class="inp" style="margin-top:8px;height:44px;font-weight:600" data-input="draft.name" value="${esc(d.name)}" aria-label="Item name"></div></div>
+      <div class="catcar" style="gap:8px;margin-top:14px">${CATS.filter(c=>c.id!=='kits').map(c=>`<button class="chip ${d.cat===c.id?'on':''}" style="flex:none" data-act="wf" data-k="cat" data-v="${c.id}">${c.label}</button>`).join('')}</div>
+      <div class="ovl" style="margin:16px 0 8px">Parts · your return checklist</div>
       <div class="plist">${d.parts.map((x,i)=>`<div class="pr"><span class="grow bm">${esc(x)}</span><button class="xb" data-act="wfdelpart" data-i="${i}" aria-label="Remove ${esc(x)}">${ic('x',18)}</button></div>`).join('')}
         <form class="pr" data-submit="wfaddpart"><input id="newpart" placeholder="+ Add a part the AI missed" aria-label="Add a part"><button class="chip" style="height:32px;padding:0 12px;margin-right:4px">Add</button></form></div>
-      <button class="rcard" style="margin-top:14px" data-act="wf" data-k="kit" data-v="${!d.kit}" role="switch" aria-checked="${d.kit}"><span class="grow"><span class="ts" style="display:block">Bundle into a kit</span><span class="cap c6">e.g. tent + sleeping mat + lantern</span></span><span class="toggle ${d.kit?'on':''}"></span></button>
+      <div class="ovl" style="margin:18px 0 8px">Condition</div><div class="row" style="gap:8px">${['Like new','Good','Well used'].map(c=>`<button class="chip ${d.cond===c?'on':''} grow" style="justify-content:center" data-act="wf" data-k="cond" data-v="${c}">${c}</button>`).join('')}</div>
+      <div class="ovl" style="margin:18px 0 8px">Who can see it</div><div class="row" style="gap:8px;flex-wrap:wrap">${[['Close circle','Close circle'],['My society','My society'],['Nearby societies too','Nearby too']].map(([v,l])=>`<button class="chip ${d.aud===v?'on':''}" data-act="wf" data-k="aud" data-v="${v}">${l}</button>`).join('')}</div>
+      <button class="row" style="gap:6px;font-weight:600;min-height:44px;margin-top:8px" data-act="obMore" aria-expanded="${o.more}">${o.more?'Hide house rules':'Add house rules (optional)'} ${ic(o.more?'chevron-down':'chevron-right',16)}</button>
+      ${o.more?`<div class="plist">${d.know.map((k,i)=>`<div class="pr"><span class="grow bs">${esc(k)}</span><button class="xb" data-act="wfdelknow" data-i="${i}" aria-label="Remove">${ic('x',18)}</button></div>`).join('')}
+        <form class="pr" data-submit="wfaddknow"><input id="newknow" placeholder="+ e.g. Dry it fully before packing" aria-label="Add a house rule"><button class="chip" style="height:32px;padding:0 12px;margin-right:4px">Add</button></form></div>`:''}
     </div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obGo" data-s="cond" ${d.name.trim()&&d.parts.length?'':'disabled'}>Looks right</button>`)}`),
-
-  cond: () => obScr(`${obHead('cond','Condition and house rules','Flaws on record now means no “it was already like that” later.')}
-    <div class="scroll"><div class="pad" style="padding-top:18px;padding-bottom:12px">
-      <div class="ovl" style="margin:0 0 8px">Condition</div><div class="row" style="gap:8px">${['Like new','Good','Well used'].map(c=>`<button class="chip ${d.cond===c?'on':''} grow" style="justify-content:center" data-act="wf" data-k="cond" data-v="${c}">${c}</button>`).join('')}</div>
-      <div class="ovl" style="margin:20px 0 8px">Photos of any flaws (optional)</div>
-      <div class="row" style="gap:10px">${Array.from({length:d.flaws},(_,i)=>`<img class="thumb" src="${photoSrc(o.shot)}" alt="Flaw photo ${i+1}" style="width:72px;height:72px;border-radius:16px;object-position:${['20% 80%','80% 30%','50% 50%'][i]};transform:scale(1)">`).join('')}
-        ${d.flaws<3?`<button data-act="wfflaw" aria-label="Add a flaw photo" style="width:72px;height:72px;border-radius:16px;border:1.5px dashed var(--i200);display:grid;place-items:center;color:var(--i600);background:#fff">${ic('camera',22)}</button>`:''}</div>
-      <p class="cap c6" style="margin:6px 0 0">Live camera only. Both of you can see these.</p>
-      <div class="ovl" style="margin:20px 0 8px">Things to know</div>
-      <div class="plist">${d.know.map((k,i)=>`<div class="pr"><span class="grow bs">${esc(k)}</span><button class="xb" data-act="wfdelknow" data-i="${i}" aria-label="Remove">${ic('x',18)}</button></div>`).join('')}
-        <form class="pr" data-submit="wfaddknow"><input id="newknow" placeholder="+ e.g. Dry it fully before packing" aria-label="Add a house rule"><button class="chip" style="height:32px;padding:0 12px;margin-right:4px">Add</button></form></div>
-    </div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obGo" data-s="who">Continue</button>`)}`),
-
-  who: () => obScr(`${obHead('who','Who can see it?','It’s your item. You set the rules, and people left out are never told.')}
-    <div class="scroll"><div class="pad col" style="padding-top:18px;padding-bottom:12px;gap:10px">
-      ${[['Close circle','users','lilac',`${prefs().circle.length} people you trust most`],['My society','house','lime','186 verified neighbours in Green Park'],['Nearby societies too','map-pin','sun','Verified neighbours within 500 m']].map(([a,i,t,sub])=>`<button class="rcard ${d.aud===a?'on':''}" data-act="wf" data-k="aud" data-v="${a}" role="radio" aria-checked="${d.aud===a}"><span class="ri bg-${t}">${ic(i,20)}</span><span class="grow"><span class="ts" style="display:block">${a}</span><span class="cap c6">${sub}</span></span><span class="rd"></span></button>`).join('')}
-      <button class="rcard" data-act="wfhide"><span class="ri" style="background:var(--sunk)">${ic('shield-check',20)}</span><span class="grow"><span class="ts" style="display:block">Hide from specific people</span><span class="cap c6">${d.hide.length?d.hide.map(h=>person(h).first).join(', '):'Nobody hidden'} · they’re never told</span></span>${ic('chevron-right',18,'style="color:var(--i400)"')}</button>
-      <div class="ovl" style="margin:10px 0 0">Trust floor</div><div class="row" style="gap:8px;flex-wrap:wrap">${['Anyone verified','Good Neighbours and above','Neighbourhood Heroes only'].map(f=>`<button class="chip ${d.floor===f?'on':''}" data-act="wf" data-k="floor" data-v="${f}">${f}</button>`).join('')}</div>
-      <div class="ovl" style="margin:10px 0 0">Longest lend</div><div class="row" style="gap:8px;flex-wrap:wrap">${['No limit','Up to 1 day','Up to 2 days','Up to a week'].map(f=>`<button class="chip ${d.limit===f?'on':''}" data-act="wf" data-k="limit" data-v="${f}">${f}</button>`).join('')}</div>
-      <button class="row" style="gap:6px;font-weight:600;min-height:44px;margin-top:4px" data-act="wf" data-k="more" data-v="${!d.more}" aria-expanded="${d.more}">More options ${ic(d.more?'chevron-down':'chevron-right',16)}</button>
-      ${d.more?`<div class="rcard"><span class="grow"><span class="ts" style="display:block">Break after each return</span><span class="cap c6">Time to check and clean it</span></span><button class="sqbtn" data-act="wfbuf" data-v="-1" aria-label="Less">−</button><span class="ts" style="width:44px;text-align:center">${d.buffer} h</span><button class="sqbtn" data-act="wfbuf" data-v="1" aria-label="More">+</button></div>`:''}
-    </div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obGo" data-s="review">Review</button>`)}`),
-
-  review: () => obScr(`${obHead('review','Ready to go live?','Every request still needs your OK. Nothing is auto-accepted.')}
-    <div class="scroll"><div class="pad" style="padding-top:18px;padding-bottom:12px">
-      <div class="fcard bg-lime" style="flex-direction:row;gap:12px;align-items:center;padding:8px"><span class="pic" style="width:96px;height:96px;flex:none"><img src="${photoSrc(o.shot)}" alt=""></span><span class="col" style="min-width:0"><span class="nm" style="margin:0">${esc(d.name)}</span><span class="cap meta" style="margin:2px 0 0">${CATS.find(c=>c.id===d.cat).full} · ${d.cond}${d.kit?' · Kit':''}</span><span class="pillstat" style="margin:8px 0 0"><span class="d"></span>Available now</span></span></div>
-      <div class="card" style="margin-top:14px;padding:4px 16px">${[['Parts · return checklist',d.parts.join(', ')],['Things to know',d.know.join(' · ')||'None'],['Who can see it',d.aud+(d.hide.length?` · hidden from ${d.hide.length}`:'')],['Trust floor',d.floor],['Longest lend',d.limit],['Break after return',`${d.buffer} hours`],['Pickup',`Your gate, ${o.block} Block`]].map(([k,v])=>`<div class="donecheck" style="display:block;padding:10px 0"><div class="cap c6">${k}</div><div class="bs" style="font-weight:600;margin-top:2px">${esc(v)}</div></div>`).join('')}</div>
-    </div></div>
-    ${obFoot(`<button class="btn pri full" data-act="obPublish">Publish</button>`)}`),
-
-  done: () => { const conf = ui.confetti ? Array.from({length:40},(_,i)=>{ const cols=['#F8C54E','#D5E47E','#F06B5B','#ffffff','#DCCBFB']; return `<span class="conf" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*120}px;--r:${Math.random()*720-360}deg;animation-duration:${1.4+Math.random()*1.2}s;animation-delay:${Math.random()*.5}s"></span>`; }).join('') : '';
-    const first = (o.name.trim().split(/\s+/)[0]) || 'neighbour';
-    return `<div class="screen" style="background:var(--b600)"><div class="celeb"><div class="confwrap" aria-hidden="true">${conf}</div>${SB(true)}
-      <div style="flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding:16px 24px;color:#fff;text-align:center;position:relative;z-index:2">
-        <div class="pop" style="margin-top:auto;width:96px;height:96px;border-radius:50%;background:var(--sun);color:var(--i900);display:grid;place-items:center;font-size:30px;font-weight:700;position:relative">${o.photo?`<img src="${o.photo}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc(initials(o.name))}<span style="position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:var(--s5);display:grid;place-items:center;border:3px solid var(--b600)">${ic('check',18,'stroke-width="2.5" style="color:#fff"')}</span></div>
-        <h1 class="display-l rise" style="margin:22px 0 0;font-size:40px;line-height:44px">You’re all set!</h1>
-        <p class="bm rise" style="margin:10px 0 0;color:rgba(255,255,255,.85)">Welcome to ${SOCIETY}, ${esc(first)}.</p>
-        <div class="rise" style="background:#fff;color:var(--i900);border-radius:24px;padding:4px 18px;margin:24px 0 auto;width:100%;text-align:left">
-          ${[[true,`Account created`,o.method==='google'?'With Google':'With your phone number'],[true,'Society verified',`${o.block} Block · approved by Meera and Rahul`],[o.listed,o.listed?'First item listed':'First item',o.listed?`${ui.lastListed||'Your item'} is live for your society`:'Skipped. List one anytime from My Stuff.']].map(([ok,t,sub])=>`<div class="donecheck"><span class="ck" style="background:${ok?'var(--lime)':'var(--sunk)'}">${ok?ic('check',16):ic('plus',16)}</span><div><div class="ts">${t}</div><div class="cap c6">${sub}</div></div></div>`).join('')}
-        </div>
-      </div>
-      <div style="padding:0 20px;position:relative;z-index:2"><button class="btn full" style="background:#fff;color:var(--i900)" data-act="obDone">Start exploring</button></div>${HI(true)}
-    </div></div>`; },
+    ${obFoot(`<button class="btn pri full" data-act="obPublish" ${d.name.trim()&&d.parts.length?'':'disabled'}>Publish and start exploring</button>`)}`),
   };
   return (V[step] || V.welcome)();
 };
@@ -1655,7 +1575,7 @@ A.sendReq = () => { const R = ui.req; const r = createRequest(R.itemId, R.from, 
 A.capsheet = d => openSheet('caps',{p:d.p, role:d.role});
 A.closeSheet = () => closeSheet();
 A.chat = d => { db.requests.forEach(r=>{ if(r.lender===d.p) r.unseen=false; }); if(!db.chats[d.p]) db.chats[d.p]=[]; go('chat',{p:d.p}); };
-A.call = d => { if(!prefs().calls){ toast('In-app calls are off. Turn them on in Profile → Phone number.','phone'); return; } openSheet('call',{p:d.p}); };
+A.call = d => { if(!prefs().calls){ toast('In-app calls are off. Turn them on in Profile → Account & calls.','phone'); return; } openSheet('call',{p:d.p}); };
 A.pickup = d => { ui.cam = {parts:[],shot:null,shotAt:null}; go('camera',{mode:'pickup',id:d.id}); startCam(); };
 A.shoot = () => shoot();
 A.retake = () => { ui.cam.shot=null; ui.cam.shotAt=null; render(); startCam(); };
@@ -1730,41 +1650,32 @@ A.sugg = d => { const r = db.requests.find(r=>r.id===d.id); if(d.v==='yes'){ r.f
 
 /* onboarding actions */
 function obGo(step){ const o = ob(); const from = (cur().s==='onb' && cur().p.step) || 'welcome'; if(from!==step) o.hist.push(from); if(from==='scan') stopCam();
-  if(step==='done'){ ui.confetti = true; setTimeout(()=>{ ui.confetti=false; }, 2600); }
-  ui.sheet=null; ui.stack=[{s:'onb',p:{step}}]; pendingAnim = step==='done' ? 'fade' : 'push'; render(); obEnter(step); }
-function obOtpAlive(tok){ const o = ob(); return o.otpTok===tok && cur().s==='onb' && cur().p.step==='otp'; }
-function obOtpRun(){ const o = ob(), code = '482913', tok = (o.otpTok = (o.otpTok||0) + 1);
-  o.otp=''; o.autoFilled=false; o.verifying=false; o.verified=false; render();
-  const step = () => { if(!obOtpAlive(tok)) return; if(o.otp.length < 6){ o.otp += code[o.otp.length]; o.autoFilled = true; render(); setTimeout(step, 110); } else obOtpVerify(); };
-  setTimeout(step, 500); }
-function obOtpVerify(){ const o = ob(); if(o.verifying || o.verified) return; const tok = o.otpTok = (o.otpTok||0) + 1; o.verifying = true; render();
-  setTimeout(()=>{ if(!obOtpAlive(tok)){ o.verifying = false; return; } o.verifying = false; o.verified = true; render();
-    setTimeout(()=>{ if(obOtpAlive(tok)) obGo(o.method==='google' ? 'society' : 'details'); }, 450); }, 700); }
-function obEnter(step){ const o = ob();
-  if(step==='otp' && !o.verified) obOtpRun();
-  if(step==='wait' && !o.approved){ setTimeout(()=>{ o.approvals=Math.max(o.approvals,1); if(cur().p.step==='wait') render(); }, 1300);
-    setTimeout(()=>{ o.approvals=2; o.approved=true; if(cur().s==='onb' && cur().p.step==='wait'){ render(); toast('You’re Society verified','shield-check'); } }, 2800); }
-  if(step==='scan'){ o.shot=null; o.scanning=false; ui.cam={}; startCam(); }
-}
+  ui.sheet=null; ui.stack=[{s:'onb',p:{step}}]; pendingAnim='push'; render(); obEnter(step); }
+function obEnter(step){ const o = ob(); if(step==='scan'){ o.shot=null; o.scanning=false; ui.cam={}; startCam(); } }
 A.onboard = () => { stopCam(); ui.sheet=null; ui.ob=null; ui.draft=null; ui.stack=[{s:'onb',p:{step:'welcome'}}]; pendingAnim='fade'; render(); };
-A.obGo = d => { if(d.m) ob().method = d.m; obGo(d.s); };
-A.obBack = () => { const o = ob(); const from = cur().p.step; if(from==='scan') stopCam(); let prev = o.hist.pop() || 'welcome'; while(prev==='otp' && o.verified) prev = o.hist.pop() || 'welcome'; ui.stack=[{s:'onb',p:{step:prev}}]; pendingAnim='pop'; render(); if(prev==='scan' || prev==='otp' || prev==='wait') obEnter(prev); };
+A.obGo = d => obGo(d.s);
+A.obBack = () => { const o = ob(); const from = cur().p.step; if(from==='scan') stopCam(); const prev = o.hist.pop() || 'welcome'; ui.stack=[{s:'onb',p:{step:prev}}]; pendingAnim='pop'; render(); if(prev==='scan') obEnter(prev); };
 A.obGoogle = () => { ob().gLoading=false; openSheet('google'); };
-A.obGooglePick = () => { const o = ob(); o.gLoading = true; render(); setTimeout(()=>{ o.gLoading=false; o.method='google'; o.name='Shrestha Sharma'; o.verified=false; obGo('details'); }, 1100); };
-A.obSendOtp = () => { const o = ob(); o.otp=''; o.verified=false; obGo('otp'); toast(`Code sent to +91 ${o.phone}`,'send'); };
-A.obResend = () => { obEnter('otp'); toast('New code sent','send'); };
-A.obDetails = () => { const o = ob(); if(o.method==='google' && !o.verified) obGo('otp'); else obGo('society'); };
+A.obGooglePick = () => { const o = ob(); o.gLoading = true; render(); setTimeout(()=>{ o.gLoading=false; o.name='Shrestha Sharma'; o.email='shrestha@example.com'; obGo('society'); }, 900); };
 A.obSet = d => { ob()[d.k] = d.v; render(); };
-A.obStartItem = () => { ui.draft = {mode:'lend',method:'scan',kit:false,name:'2-person dome tent',cat:'outdoors',parts:['Tent','Poles × 2','Pegs × 8','Rain fly'],cond:'Good',flaws:0,know:['Dry it fully before packing it away.'],aud:'My society',hide:[],floor:'Anyone verified',limit:'Up to 2 days',buffer:2,more:false}; obGo('scan'); };
+A.obMore = () => { const o = ob(); o.more = !o.more; render(); };
+A.obJoin = () => { ui.draft = {mode:'lend',method:'scan',kit:false,name:'2-person dome tent',cat:'outdoors',parts:['Tent','Poles × 2','Pegs × 8','Rain fly'],cond:'Good',flaws:0,know:[],aud:'My society',hide:[],floor:'Anyone verified',limit:'Up to 2 days',buffer:2,more:false}; obGo('scan'); };
 A.obShoot = () => { const o = ob(); const v = document.getElementById('vid'); o.shotAt = now();
   if(v && v.videoWidth){ const cv = document.createElement('canvas'); const w = 560, h = Math.round(w*v.videoHeight/v.videoWidth); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(v,0,0,w,h); o.shot = cv.toDataURL('image/jpeg',.72); }
   else o.shot = 'tent';
-  stopCam(); o.scanning = true; render(); setTimeout(()=>{ o.scanning=false; if(cur().s==='onb' && cur().p.step==='scan') obGo('ai'); }, 1900); };
-A.obSkipItem = () => { ob().listed=false; obGo('done'); };
-A.obPublish = () => { const o = ob(), d = ui.draft; const isData = o.shot && o.shot.startsWith('data:');
+  stopCam(); o.scanning = true; render(); setTimeout(()=>{ o.scanning=false; if(cur().s==='onb' && cur().p.step==='scan') obGo('review'); }, 1900); };
+A.obPublish = () => { const o = ob(), d = ui.draft; const isData = o.shot && o.shot.startsWith('data:'); const first = (o.name||'').split(' ')[0] || 'neighbour';
   db.myListings.unshift({id:'my'+Date.now(), name:d.name, cat:d.cat, owner:'me', photo:isData?null:o.shot, photoData:isData?o.shot:null, status:'Available', aud:d.aud, parts:[...d.parts]});
-  o.listed = true; ui.lastListed = d.name; obGo('done'); };
-A.obDone = () => { db.onboarded = true; ui.ob=null; ui.draft=null; tab('home'); toast(`Welcome to ${SOCIETY}!`,'users'); };
+  db.me = {block:o.block+' Block', flat:o.flat}; PEOPLE.me.block = db.me.block; PEOPLE.me.flat = db.me.flat;
+  db.listedPrompt = true; db.onboarded = true; db.societyPending = true; scheduleSocietyApproval(7000);
+  ui.ob = null; ui.draft = null; tab('home'); burst(); toast(`Welcome to ${SOCIETY}, ${first}! ${d.name} is live.`,'check'); };
+/* neighbours confirm the new member in the background, so nobody waits on a screen */
+let socTimer = null;
+function scheduleSocietyApproval(delay){ if(!db.societyPending || socTimer) return;
+  socTimer = setTimeout(()=>{ socTimer = null; if(!db.societyPending) return; db.societyPending = false; addUpdate('Meera and Rahul confirmed you live here. You’re Society verified.','shield-check'); toast('You’re Society verified. Meera and Rahul confirmed you.','shield-check'); render(); }, delay); }
+function burst(){ const app = document.getElementById('app'); const w = document.createElement('div'); w.className = 'confwrap'; w.style.zIndex = 60; w.setAttribute('aria-hidden','true'); const cols = ['#F8C54E','#D5E47E','#F06B5B','#ffffff','#DCCBFB'];
+  w.innerHTML = Array.from({length:36},(_,i)=>`<span class="conf" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*120}px;--r:${Math.random()*720-360}deg;animation-duration:${1.3+Math.random()*1.2}s;animation-delay:${Math.random()*.4}s"></span>`).join('');
+  app.appendChild(w); setTimeout(()=>w.remove(), 3200); }
 A.dSkipOnb = () => { stopCam(); db.onboarded = true; ui.sheet=null; tab('home'); };
 /* demo controls */
 A.pset = d => { if(d.k==='society') openSheet('society'); else openSheet('pset',{k:d.k}); };
@@ -1853,7 +1764,7 @@ document.addEventListener('input', e => {
   if(k==='q'){ ui.q = v; render(); return; }
   const [obj, field] = k.split('.');
   const target = obj==='req'?ui.req:obj==='ask'?ui.ask:obj==='gadd'?ui.gadd:obj==='rep'?ui.rep:obj==='ob'?ob():obj==='draft'?draft():null;
-  if(target){ target[field] = v; if(obj==='ob' || (obj==='draft' && cur().s==='onb')){ if(field==='otp'){ target.otpTok = (target.otpTok||0) + 1; target.otp = v.replace(/\D/g,'').slice(0,6); target.autoFilled = false; render(); if(target.otp.length===6) obOtpVerify(); return; } render(); return; } if(obj==='gadd'||obj==='draft'){ /* update button enabled state */ const btn = document.querySelector(obj==='gadd'?'[data-act="gaddPost"]':'[data-act="wfgo"]'); if(btn) btn.disabled = obj==='gadd' ? !(ui.gadd.name.trim()&&ui.gadd.shot) : !(draft().name.trim()&&draft().parts.length); } }
+  if(target){ target[field] = v; if(obj==='ob' || (obj==='draft' && cur().s==='onb')){ render(); return; } if(obj==='gadd'||obj==='draft'){ /* update button enabled state */ const btn = document.querySelector(obj==='gadd'?'[data-act="gaddPost"]':'[data-act="wfgo"]'); if(btn) btn.disabled = obj==='gadd' ? !(ui.gadd.name.trim()&&ui.gadd.shot) : !(draft().name.trim()&&draft().parts.length); } }
 });
 /* long-press on avatar opens demo controls */
 let lpT = null;
@@ -1889,7 +1800,7 @@ window.addEventListener('popstate', e => {
   const st = e.state; if(!BACK.guarded || !st || st.aas !== 'base') return;
   const c = cur();
   if(ui.sheet) closeSheet();
-  else if(c.s==='onb'){ const step = c.p.step; if(step==='welcome') return exitOrWarn(); if(step==='done') toast('Tap “Start exploring” to continue','info'); else A.obBack(); }
+  else if(c.s==='onb'){ const step = c.p.step; if(step==='welcome') return exitOrWarn(); A.obBack(); }
   else if(ui.stack.length) back();
   else if(ui.tab !== 'home') tab('home');
   else return exitOrWarn();
@@ -1898,6 +1809,7 @@ window.addEventListener('popstate', e => {
 window.addEventListener('hashchange', () => { const k = (location.hash||'').replace('#','').toUpperCase(); if(JUMPS.some(([j])=>j===k)) jump(k); });
 /* resume pending simulated lenders after reload */
 db.requests.forEach(r => { r.scheduled = false; scheduleLender(r); });
+scheduleSocietyApproval(5000);
 db.borrows.forEach(b => { if(b.extReq) setTimeout(()=>approveExt(b.id), 2500); });
 const h = (location.hash||'').replace('#','').toUpperCase();
 if(h==='DEMO'){ render(); openSheet('screens'); } else if(JUMPS.some(([k])=>k===h)) jump(h); else if(!db.onboarded){ ui.stack=[{s:'onb',p:{step:'welcome'}}]; render(); } else render();
