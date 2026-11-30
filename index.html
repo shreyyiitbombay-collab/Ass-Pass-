@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F7F6F9">
 <title>Aas Paas</title>
 <meta name="description" content="Aas Paas: borrow it from next door. A clickable prototype of the borrower journey.">
@@ -513,6 +513,24 @@ textarea::placeholder,input::placeholder{color:var(--i500)}
 [hidden]{display:none!important}
 @media (max-height:760px){.obcollage{zoom:.76}}
 @media (max-width:520px){.toast{top:calc(var(--sat) + 10px)}}
+
+/* ===== fixes: nothing may be pushed off the bottom of a short phone screen ===== */
+.camsheet{min-height:0}
+.vf{height:clamp(200px,40%,360px)}
+.screen>.pad[style*="flex:1"]{min-height:0;overflow-y:auto}
+.celeb{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.celeb::-webkit-scrollbar{display:none}
+.confwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+@media (max-width:520px){
+  .device{height:100%;height:100dvh}
+  .hi{height:max(var(--sab),14px)!important}
+}
+@media (max-width:360px){
+  .btn:not(.xs){white-space:normal;text-align:center;line-height:18px;padding:0 10px}
+}
+@media (max-width:520px){
+  .celeb>button[data-act="skipConfetti"]{top:calc(var(--sat) + 6px)!important}
+}
 </style>
 </head>
 <body>
@@ -640,7 +658,7 @@ function left(ms){ const a=Math.abs(ms); const d=Math.floor(a/DAY), h=Math.floor
 function ago(t){ const m = Math.round((now()-t)/MIN); if(m<1) return 'just now'; if(m<60) return `${m} min ago`; const h=Math.round(m/60); if(h<24) return `${h}h ago`; return `${Math.round(h/24)}d ago`; }
 
 /* ---------------- persisted state ---------------- */
-const KEY = 'aaspaas-proto-v9';
+const KEY = 'aaspaas-proto-v10';
 let db, ui;
 function seed(){
   const t = Date.now();
@@ -1026,16 +1044,16 @@ S.celebrate = ({id}) => {
     return `<span class="conf" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*120}px;--r:${Math.random()*720-360}deg;animation-duration:${1.4+Math.random()*1.2}s;animation-delay:${Math.random()*.6}s;transform:rotate(${Math.random()*90}deg)"></span>`; }).join('') : '';
   const word = it.short.charAt(0).toUpperCase()+it.short.slice(1);
   return `<div class="screen" style="background:var(--b600)">
-  <div class="celeb" data-act="skipConfetti">${conf}
+  <div class="celeb" data-act="skipConfetti"><div class="confwrap" aria-hidden="true">${conf}</div>
     ${SB(true)}
     <button class="cap" data-act="skipConfetti" style="position:absolute;right:16px;top:calc(var(--sat) + 52px);color:#fff;opacity:1;z-index:3;min-height:44px;padding:0 8px;font-weight:600">Skip</button>
-    <div style="height:368px;flex:none;display:flex;flex-direction:column;align-items:center;padding:56px 20px 0;color:#fff;text-align:center;position:relative;z-index:2">
+    <div style="min-height:368px;flex:none;display:flex;flex-direction:column;align-items:center;padding:56px 20px 0;color:#fff;text-align:center;position:relative;z-index:2">
       <div class="row" style="gap:10px"><span class="avatar s72 slideL">SS</span><span class="pop" style="width:44px;height:44px;border-radius:50%;background:var(--s5);display:grid;place-items:center;color:#fff">${ic('check',24,'stroke-width="2.5"')}</span><span class="avatar s72 slideR">${p.ini}</span></div>
       <h1 class="display-l rise" style="margin:28px 0 0;font-size:38px;line-height:42px">${esc(word)}’s home safe!</h1>
       <p class="bm rise" style="margin:12px 0 0;color:rgba(255,255,255,.85)">Nice one, you and ${esc(p.first)}. ${b.onTime?'Returned on time, all parts back.':'All parts back. Thanks for letting them know.'}</p>
       ${b.onTime && b.newCap ? `<div class="rise row" style="margin-top:20px;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 6px 6px 14px;gap:10px"><span class="cap" style="color:#fff;font-weight:600">You earned</span>${capsule(b.newCap,'onbrand')}</div>`:''}
     </div>
-    <div class="sheet" style="position:relative;flex:1;max-height:none;z-index:2" data-stop="1">
+    <div class="sheet" style="position:relative;flex:1 0 auto;max-height:none;z-index:2" data-stop="1">
       <div class="pad" style="padding-top:28px;flex:1">
         <h2 class="h2">All good with the ${esc(it.short)}?</h2>
         <p class="bs c6 m0" style="margin-top:8px">${esc(p.first)} confirmed the return. One tap and you’re done.</p>
@@ -1290,12 +1308,12 @@ S.onb = ({step='welcome'}) => {
 
   done: () => { const conf = ui.confetti ? Array.from({length:40},(_,i)=>{ const cols=['#F8C54E','#D5E47E','#F06B5B','#ffffff','#DCCBFB']; return `<span class="conf" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*120}px;--r:${Math.random()*720-360}deg;animation-duration:${1.4+Math.random()*1.2}s;animation-delay:${Math.random()*.5}s"></span>`; }).join('') : '';
     const first = (o.name.trim().split(/\s+/)[0]) || 'neighbour';
-    return `<div class="screen" style="background:var(--b600)"><div class="celeb">${conf}${SB(true)}
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;color:#fff;text-align:center;position:relative;z-index:2">
-        <div class="pop" style="width:96px;height:96px;border-radius:50%;background:var(--sun);color:var(--i900);display:grid;place-items:center;font-size:30px;font-weight:700;position:relative">${o.photo?`<img src="${o.photo}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc(initials(o.name))}<span style="position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:var(--s5);display:grid;place-items:center;border:3px solid var(--b600)">${ic('check',18,'stroke-width="2.5" style="color:#fff"')}</span></div>
+    return `<div class="screen" style="background:var(--b600)"><div class="celeb"><div class="confwrap" aria-hidden="true">${conf}</div>${SB(true)}
+      <div style="flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding:16px 24px;color:#fff;text-align:center;position:relative;z-index:2">
+        <div class="pop" style="margin-top:auto;width:96px;height:96px;border-radius:50%;background:var(--sun);color:var(--i900);display:grid;place-items:center;font-size:30px;font-weight:700;position:relative">${o.photo?`<img src="${o.photo}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc(initials(o.name))}<span style="position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:var(--s5);display:grid;place-items:center;border:3px solid var(--b600)">${ic('check',18,'stroke-width="2.5" style="color:#fff"')}</span></div>
         <h1 class="display-l rise" style="margin:22px 0 0;font-size:40px;line-height:44px">You’re all set!</h1>
         <p class="bm rise" style="margin:10px 0 0;color:rgba(255,255,255,.85)">Welcome to ${SOCIETY}, ${esc(first)}.</p>
-        <div class="rise" style="background:#fff;color:var(--i900);border-radius:24px;padding:4px 18px;margin-top:24px;width:100%;text-align:left">
+        <div class="rise" style="background:#fff;color:var(--i900);border-radius:24px;padding:4px 18px;margin:24px 0 auto;width:100%;text-align:left">
           ${[[true,`Account created`,o.method==='google'?'With Google':'With your phone number'],[true,'Society verified',`${o.block} Block · approved by Meera and Rahul`],[o.listed,o.listed?'First item listed':'First item',o.listed?`${ui.lastListed||'Your item'} is live for your society`:'Skipped. List one anytime from My Stuff.']].map(([ok,t,sub])=>`<div class="donecheck"><span class="ck" style="background:${ok?'var(--lime)':'var(--sunk)'}">${ok?ic('check',16):ic('plus',16)}</span><div><div class="ts">${t}</div><div class="cap c6">${sub}</div></div></div>`).join('')}
         </div>
       </div>
