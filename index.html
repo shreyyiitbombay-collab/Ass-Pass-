@@ -310,13 +310,13 @@ textarea::placeholder,input::placeholder{color:var(--i400)}
 .lofi .wfbar{background:#E2E2E2;color:#444;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 20px;display:flex;justify-content:space-between}
 .lofi .why{background:#fff;border:1px dashed #9A9A9A;border-radius:8px;padding:10px 12px;font-size:12px;line-height:16px;color:#555;margin:0 20px 14px}
 .lofi .wbox{background:#fff;border:1.5px solid #CFCFCF;border-radius:8px;padding:14px}
-.lofi .wph{background:repeating-linear-gradient(45deg,#E6E6E6 0 8px,#EFEFEF 8px 16px);border:1.5px dashed #B5B5B5;border-radius:8px;display:grid;place-items:center;color:#777;font-size:12px;font-weight:600;text-align:center}
+.lofi .wph{background:repeating-linear-gradient(45deg,#E6E6E6 0 8px,#EFEFEF 8px 16px);border:1.5px dashed #B5B5B5;border-radius:8px;display:grid;place-items:center;color:#5C5C5C;font-size:12px;font-weight:600;text-align:center}
 .lofi .wbtn{height:50px;border-radius:8px;background:#333;color:#fff;font-weight:600;font-size:15px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 .lofi .wbtn.sec{background:#fff;color:#333;border:1.5px solid #333}
 .lofi .wbtn:disabled{background:#CFCFCF;color:#888}
 .lofi .wchip{height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #BDBDBD;background:#fff;font-size:13px;font-weight:600;color:#444;display:inline-flex;align-items:center;gap:6px}
 .lofi .wchip.on{background:#333;border-color:#333;color:#fff}
-.lofi .wl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#777;margin:18px 0 8px}
+.lofi .wl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5C5C5C;margin:18px 0 8px}
 .lofi .winp{width:100%;height:46px;border:1.5px solid #CFCFCF;border-radius:8px;padding:0 12px;background:#fff;font-weight:500}
 .lofi textarea.winp{height:84px;padding:10px 12px;resize:none}
 .lofi .wradio{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid #CFCFCF;border-radius:8px;background:#fff;width:100%;text-align:left}
@@ -401,7 +401,7 @@ textarea.ta,input.inp{border-radius:16px}
 .fcard .nm{font-size:15px;line-height:19px;font-weight:700;letter-spacing:-.01em;margin:10px 6px 0}
 .fcard .meta{margin:2px 6px 0;color:rgba(28,24,38,.72)}
 .fcard .dist{position:absolute;top:16px;left:16px;background:var(--i900);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px}
-.fcard.dimmed>*{opacity:.5}
+.fcard.dimmed .pic{opacity:.45}
 .pillstat{display:inline-flex;align-items:center;gap:6px;margin:10px 6px 0;align-self:flex-start;background:rgba(255,255,255,.85);border-radius:999px;height:26px;padding:0 10px;font-size:12px;font-weight:600;color:var(--i900)}
 .pillstat .d{width:7px;height:7px;border-radius:50%;background:var(--s5)}
 .pillstat.later .d{background:var(--i400)}.pillstat.you .d{background:var(--b500)}
@@ -485,6 +485,33 @@ body{background:
 .donecheck{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .donecheck:last-child{border-bottom:0}
 .donecheck .ck{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+
+/* ===== fixes: contrast ===== */
+:root{--i500:#66626F;--b700:#6240AD;--red:#D32F3B}
+.ovl{color:var(--i500)}
+.c4{color:var(--i500)}
+textarea::placeholder,input::placeholder{color:var(--i500)}
+.avatar{color:var(--b700);-webkit-touch-callout:none}
+.badge{background:var(--red)}
+.on-coral{background:#C8382A;color:#FFF8F4}
+.on-coral .ovl{color:#FFE6DE}
+.on-coral .cap{opacity:1!important}
+.lofi .wl,.lofi .wph{color:#5C5C5C}
+/* ===== fixes: tap targets (invisible 44px hit area, see markHits) ===== */
+.hit-rel{position:relative}
+.hit::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+/* ===== fixes: phones ===== */
+@media (max-width:520px){
+  html,body{overflow:hidden;height:100%}
+  input,textarea,select{font-size:16px!important}
+  .hero .nav{top:calc(var(--sat) + 12px)}
+  .btn{padding:0 16px}
+}
+.on-coral .ovl{color:#FFF8F4}
+.fcard .meta{color:rgba(28,24,38,.88)}
+.bg-coral:not(.on-coral) [style*="opacity:.75"]{opacity:.92!important}
+.fc .c4,.fpost .c4{color:var(--i600)}
+.composer input{min-width:0}
 </style>
 </head>
 <body>
@@ -562,7 +589,7 @@ const ITEMS = [
     parts:['Book'],partsShort:'1 book',chips:['Book'],maxH:24*14,know:['A few pages are dog-eared, already like that.']},
   {id:'hammer',name:'Claw hammer',short:'hammer',cat:'tools',owner:'kabir',photo:'hammer',cond:'Good',
     parts:['Hammer'],partsShort:'Hammer',chips:['Hammer'],maxH:48,know:['Not for masonry nails.']},
-  {id:'novels',name:'Classic novels, set of 4',short:'novels',cat:'books',owner:'neha',photo:'books',cond:'Good',
+  {id:'novels',name:'Novels, set of 4',short:'novels',cat:'books',owner:'neha',photo:'books',cond:'Good',
     parts:['Books × 4'],partsShort:'4 books',chips:['4 books'],maxH:24*14,know:['Please no notes in the margins.']},
   {id:'tent3',name:'Dome tent, 3-person',short:'tent',cat:'outdoors',owner:'arjun',photo:'tent',cond:'Good',back:{d:2,h:18,label:'Back Wed, 6 PM'},
     parts:['Tent','Poles × 2','Pegs × 12','Rain fly'],partsShort:'Tent, poles, 12 pegs, fly',chips:['Tent','Poles','12 pegs','Fly'],maxH:96,know:['Dry it fully before packing, or it smells.']},
@@ -612,7 +639,7 @@ function left(ms){ const a=Math.abs(ms); const d=Math.floor(a/DAY), h=Math.floor
 function ago(t){ const m = Math.round((now()-t)/MIN); if(m<1) return 'just now'; if(m<60) return `${m} min ago`; const h=Math.round(m/60); if(h<24) return `${h}h ago`; return `${Math.round(h/24)}d ago`; }
 
 /* ---------------- persisted state ---------------- */
-const KEY = 'aaspaas-proto-v7';
+const KEY = 'aaspaas-proto-v8';
 let db, ui;
 function seed(){
   const t = Date.now();
@@ -653,14 +680,16 @@ function seed(){
 function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.borrows) return s; }catch(e){} return seed(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
 db = load();
+db.borrows.forEach(b=>{ if(b.status==='returned') b.status='done'; });
+db.requests.forEach(r=>{ if(r.status==='active' && !db.borrows.some(b=>b.reqId===r.id && b.status==='active')) r.status='returned'; });
 ui = { tab:'home', stack:[], sheet:null, q:'', sel:[], toastT:null, cam:{}, ret:{}, req:{}, ext:{}, draft:null, seg:{mystuff:'borrowed',community:'ask',inbox:'requests'} };
 
 function capsFor(p){ let c = [...p.caps]; if(p.id==='rahul' && db.flags.rahulCancelled) c = c.filter(x=>x!=='Never Cancels'); if(p.id==='me') c = [...new Set([...db.earned, ...c])]; return c; }
 function pickCap(p, role){ const c = capsFor(p); const hit = CAPS.find(([n,r]) => c.includes(n) && (r==='any'||r===role)); return hit ? hit[0] : null; }
 function capsule(label, extra='', attrs=''){ if(!label) return ''; return `<span class="capsule ${extra}" ${attrs}>${ic('shield-check',14)}${esc(label)}</span>`; }
 function capBtn(pid, role){ const p=person(pid); const l = pickCap(p,role); if(!l) return ''; return `<button class="capsule" data-act="capsheet" data-p="${pid}" data-role="${role}" aria-label="${esc(l)}: see all capsules for ${esc(p.first)}">${ic('shield-check',14)}${esc(l)}</button>`; }
-function photo(it, w, h, cls='thumb'){ const src = it.photo && IMG[it.photo]; if(src) return `<img class="${cls}" src="${src}" alt="${esc(it.name)}" style="width:${w}px;height:${h}px;${CONTAIN.has(it.photo)?'object-fit:contain;background:#fff;padding:3px;box-shadow:inset 0 0 0 1px var(--line)':''}">`;
-  const cat = CATS.find(c=>c.id===it.cat)||CATS[0]; return `<div class="ph" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(it.name)}">${ic(it.photoData?'camera':cat.icon, Math.min(28,w/2.4))}</div>`; }
+function photo(it, w, h, cls='thumb'){ const wpx = typeof w==='number' ? w+'px' : w, wn = typeof w==='number' ? w : 120; const src = it.photo && IMG[it.photo]; if(src) return `<img class="${cls}" src="${src}" alt="${esc(it.name)}" style="width:${wpx};height:${h}px;${CONTAIN.has(it.photo)?'object-fit:contain;background:#fff;padding:3px;box-shadow:inset 0 0 0 1px var(--line)':''}">`;
+  const cat = CATS.find(c=>c.id===it.cat)||CATS[0]; return `<div class="ph" style="width:${wpx};height:${h}px" role="img" aria-label="${esc(it.name)}">${ic(it.photoData?'camera':cat.icon, Math.min(28,wn/2.4))}</div>`; }
 function photoSrc(p){ return !p ? '' : p.startsWith('data:') ? p : IMG[p]; }
 
 /* item availability, as the viewer sees it */
@@ -765,7 +794,7 @@ S.cat = ({c}) => {
   list.sort((a,b)=>(a.nearby?1:0)-(b.nearby?1:0));
   const n = ui.sel.length;
   return `<div class="screen">${SB()}${backHeader(C.full)}
-  <div class="row pad" style="gap:8px;padding-bottom:12px">
+  <div class="row pad" style="gap:8px;padding-bottom:12px;flex-wrap:wrap">
     <button class="chip ${f.soc?'on':''}" data-act="catf" data-k="soc" aria-pressed="${f.soc}">My society</button>
     <button class="chip ${f.near?'on':''}" data-act="catf" data-k="near" aria-pressed="${f.near}">Nearby</button>
     <button class="chip ${f.now?'on':''}" data-act="catf" data-k="now" aria-pressed="${f.now}">Available now</button></div>
@@ -782,7 +811,7 @@ S.cat = ({c}) => {
     `<div class="empty"><div class="ei">${ic(C.icon,26)}</div><div class="ts" style="color:var(--i900)">Nothing here yet</div><div class="bs" style="margin-top:4px">${f.near?'Try asking your neighbours.':'Turn on Nearby to see verified societies around you.'}</div><button class="btn pri sm" style="margin-top:16px" data-act="${f.near?'askFor':'catf'}" data-k="near" data-q="${esc(C.label.toLowerCase())}">${f.near?'Ask neighbours':'Show nearby'}</button></div>`}
   </div></div>
   ${n ? `<div class="bbar anim-fade"><div class="row" style="justify-content:space-between"><div><div class="ts">${n} ${n===1?'item':'items'} selected</div><div class="cap c6" style="margin-top:2px">${n===1?'Goes to the lender':'Each goes to its own lender'}</div></div>
-    <button class="btn pri" style="width:170px" data-act="sendMany">Send ${n} ${n===1?'request':'requests'}</button></div>${HI()}</div>` : `${HI()}`}
+    <button class="btn pri" style="width:170px;max-width:48vw" data-act="sendMany">Send ${n} ${n===1?'request':'requests'}</button></div>${HI()}</div>` : `${HI()}`}
   </div>`;
 };
 
@@ -793,11 +822,11 @@ S.item = ({id}) => {
   const n = 4, idx = ui.heroIdx||0;
   const views = ['50% 50%','30% 40%','70% 60%','50% 80%'];
   let cta;
-  if(b) cta = `<button class="btn pri" style="width:190px" data-act="returnStart" data-id="${b.id}">Return item</button>`;
-  else if(r && r.status==='accepted') cta = `<button class="btn pri" style="width:190px" data-act="chat" data-p="${it.owner}">${ic('message-circle',18)}Open chat</button>`;
-  else if(r) cta = `<button class="btn sec" style="width:190px" data-act="tab" data-t="inbox">${ic('clock',18)}Waiting for ${esc(p.first)}</button>`;
-  else if(a.k==='later') cta = db.notify[id] ? `<button class="btn sec" style="width:190px" data-act="notify" data-id="${id}">${ic('check',18)}We’ll tell you</button>` : `<button class="btn pri" style="width:190px" data-act="notify" data-id="${id}">${ic('bell',18)}Notify me</button>`;
-  else cta = `<button class="btn pri" style="width:190px" data-act="request" data-id="${id}">Request to borrow</button>`;
+  if(b) cta = `<button class="btn pri" style="width:190px;max-width:52vw" data-act="returnStart" data-id="${b.id}">Return item</button>`;
+  else if(r && r.status==='accepted') cta = `<button class="btn pri" style="width:190px;max-width:52vw" data-act="chat" data-p="${it.owner}">${ic('message-circle',18)}Open chat</button>`;
+  else if(r) cta = `<button class="btn sec" style="width:190px;max-width:52vw" data-act="tab" data-t="inbox">${ic('clock',18)}Waiting for ${esc(p.first)}</button>`;
+  else if(a.k==='later') cta = db.notify[id] ? `<button class="btn sec" style="width:190px;max-width:52vw" data-act="notify" data-id="${id}">${ic('check',18)}We’ll tell you</button>` : `<button class="btn pri" style="width:190px;max-width:52vw" data-act="notify" data-id="${id}">${ic('bell',18)}Notify me</button>`;
+  else cta = `<button class="btn pri" style="width:190px;max-width:52vw" data-act="request" data-id="${id}">Request to borrow</button>`;
   const flatShown = r && r.status==='accepted';
   return `<div class="screen white">
   <div class="scroll" id="sc">
@@ -811,8 +840,8 @@ S.item = ({id}) => {
       ${a.k==='ok'?`<span class="tag ok"><span class="d"></span>Available now</span>`:a.k==='you'?`<span class="tag brand"><span class="d"></span>${esc(a.label)}</span>`:`<span class="tag mute"><span class="d"></span>${esc(a.label)}</span>`}
       <h1 class="h1" style="margin-top:10px">${esc(it.name)}</h1>
       <p class="br c6 m0" style="margin-top:4px">${cat.full} · Lends for up to ${limitTxt(it.maxH)}</p>
-      <div class="card row" style="margin-top:20px;padding:12px">
-        <button class="row grow" style="gap:12px" data-act="capsheet" data-p="${p.id}" data-role="lender" aria-label="About ${esc(p.name)}"><span class="avatar">${p.ini}</span><span class="col"><span class="ts" style="font-size:15px">${esc(p.name)}</span><span class="cap c6">${esc(p.soc?`${p.soc} · ${p.dist}`:p.block)} · Verified</span></span></button>
+      <div class="card row" style="margin-top:20px;padding:12px;flex-wrap:wrap;row-gap:10px">
+        <button class="row grow" style="gap:12px;min-width:190px" data-act="capsheet" data-p="${p.id}" data-role="lender" aria-label="About ${esc(p.name)}"><span class="avatar">${p.ini}</span><span class="col"><span class="ts" style="font-size:15px">${esc(p.name)}</span><span class="cap c6">${esc(p.soc?`${p.soc} · ${p.dist}`:p.block)} · Verified</span></span></button>
         ${capBtn(p.id,'lender')}</div>
       <div class="facts" style="margin-top:16px">
         <div><div class="ovl" style="color:var(--i600)">Condition</div><div class="v">${it.cond}</div></div>
@@ -912,7 +941,7 @@ S.camera = ({mode, id}) => {
     ${mode==='pickup' ? `
     <div class="row" style="justify-content:space-between"><h2 class="h2">Check all parts</h2><span class="lab ${all?'cs':'c6'}">${done} of ${it.parts.length}</span></div>
     <div class="checklist" style="margin-top:14px" role="group" aria-label="Parts">${it.parts.map((x,i)=>`<button data-act="part" data-i="${i}" role="checkbox" aria-checked="${!!c.parts[i]}"><span class="cb-box ${c.parts[i]?'on':''}">${c.parts[i]?ic('check',15,'stroke-width="3"'):''}</span>${esc(x)}</button>`).join('')}</div>
-    <div class="note info" style="margin-top:16px">${c.handover?`<span class="spin"></span>`:ic('info',16)}<span>${c.handover ? `Waiting for ${esc(p.first)} to tap “Handed over”…` : `${esc(p.first)} taps “Handed over” on ${p.id==='priya'||p.id==='meera'||p.id==='neha'||p.id==='sana'||p.id==='anita'?'her':'his'} phone too`}</span></div>`
+    <div class="note info" style="margin-top:16px">${c.handover?`<span class="spin"></span>`:ic('info',16)}<span>${c.handover ? `Waiting for ${esc(p.first)} to tap “Handed over”…` : `${esc(p.first)} taps “Handed over” on their phone too`}</span></div>`
     : `<div class="row" style="gap:12px"><img class="thumb" src="${photoSrc(db.borrows.find(b=>b.id===id).pickupPhoto)}" alt="Pickup photo" style="width:56px;height:56px"><div class="grow"><div class="ts">Match the pickup photo</div><div class="cap c6">Taken ${stamp(db.borrows.find(b=>b.id===id).pickupAt)} · ${esc(p.first)} sees both</div></div></div>
     <div class="row" style="justify-content:space-between;margin-top:16px"><h2 class="h2">All parts back?</h2><span class="lab ${all?'cs':'c6'}">${done} of ${it.parts.length}</span></div>
     <div class="checklist" style="margin-top:12px" role="group" aria-label="Parts">${it.parts.map((x,i)=>`<button data-act="part" data-i="${i}" role="checkbox" aria-checked="${!!c.parts[i]}"><span class="cb-box ${c.parts[i]?'on':''}">${c.parts[i]?ic('check',15,'stroke-width="3"'):''}</span>${esc(x)}</button>`).join('')}</div>`}
@@ -927,7 +956,7 @@ S.camera = ({mode, id}) => {
 S.mystuff = () => {
   const seg = ui.seg.mystuff;
   const act = db.borrows.filter(b=>b.status==='active');
-  const earlier = db.borrows.filter(b=>b.status==='done').sort((a,b)=>b.returnedAt-a.returnedAt);
+  const earlier = db.borrows.filter(b=>['done','returned'].includes(b.status)).sort((a,b)=>b.returnedAt-a.returnedAt);
   const lent = db.lent;
   const L = [['borrowed',`Borrowed · ${act.length}`],['lent',`Lent · ${lent.length}`],['listings',`Listings · ${db.myListings.length}`]];
   let body = '';
@@ -983,7 +1012,7 @@ S.ret = ({id}) => {
     <div class="row" style="justify-content:space-between;margin-top:24px"><span class="ts" style="font-size:15px">All parts back?</span><span class="lab ${all?'cs':'c6'}">${okCount} of ${it.chips.length}</span></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${it.chips.map((x,i)=>`<button class="tag ${r.parts[i]?'ok':'mute'}" style="height:34px;padding:0 12px;font-size:13px" data-act="rpart" data-i="${i}" role="checkbox" aria-checked="${!!r.parts[i]}" ${r.waiting?'disabled':''}>${r.parts[i]?ic('check',16):ic('plus',16)}${esc(x)}</button>`).join('')}</div>
     ${r.waiting ? `<div style="background:var(--nB);border-radius:10px;padding:16px;margin-top:24px" class="anim-fade"><div class="row cn" style="gap:8px">${ic('hourglass',20)}<span class="h3">Waiting for ${esc(p.first)} to confirm</span></div>
-      <p class="cap cn m0" style="margin-top:6px">He checks the ${esc(it.short)} and taps “All good”. If he doesn’t confirm or report within 24 hours, the return confirms itself from these photos.</p></div>`.replace(/He /g, ['priya','meera','neha','sana','anita'].includes(p.id)?'She ':'He ').replace(/ he /g, ['priya','meera','neha','sana','anita'].includes(p.id)?' she ':' he ')
+      <p class="cap cn m0" style="margin-top:6px">${esc(p.first)} checks the ${esc(it.short)} and taps “All good”. If they don’t confirm or report within 24 hours, the return confirms itself from these photos.</p></div>`
      : `<div class="note sunk" style="margin-top:24px">${ic('info',16)}<span>${r.photo ? `Hand it to ${esc(p.first)}, then tap Handed back. ${esc(p.first)} checks it and confirms.` : `Take the return photo and tick each part with ${esc(p.first)} there. Then tap Handed back.`}</span></div>`}
   </div></div>
   <div style="padding:12px 20px 0"><button class="btn ${r.waiting?'dis':'pri'} full" data-act="handBack" data-id="${b.id}" ${canGo?'':'disabled'}>${r.waiting?'Handed back · waiting':'Handed back'}</button></div>${HI()}</div>`;
@@ -998,7 +1027,7 @@ S.celebrate = ({id}) => {
   return `<div class="screen" style="background:var(--b600)">
   <div class="celeb" data-act="skipConfetti">${conf}
     ${SB(true)}
-    <button class="cap" data-act="skipConfetti" style="position:absolute;right:16px;top:calc(var(--sat) + 52px);color:#fff;opacity:.8;z-index:3;min-height:44px;padding:0 8px;font-weight:600">Skip</button>
+    <button class="cap" data-act="skipConfetti" style="position:absolute;right:16px;top:calc(var(--sat) + 52px);color:#fff;opacity:1;z-index:3;min-height:44px;padding:0 8px;font-weight:600">Skip</button>
     <div style="height:368px;flex:none;display:flex;flex-direction:column;align-items:center;padding:56px 20px 0;color:#fff;text-align:center;position:relative;z-index:2">
       <div class="row" style="gap:10px"><span class="avatar s72 slideL">SS</span><span class="pop" style="width:44px;height:44px;border-radius:50%;background:var(--s5);display:grid;place-items:center;color:#fff">${ic('check',24,'stroke-width="2.5"')}</span><span class="avatar s72 slideR">${p.ini}</span></div>
       <h1 class="display-l rise" style="margin:28px 0 0;font-size:38px;line-height:42px">${esc(word)}’s home safe!</h1>
@@ -1279,7 +1308,7 @@ S.onb = ({step='welcome'}) => {
 function wf(n, title, why, inner, foot){
   return `<div class="screen lofi">${SB()}
     <div class="wfbar"><span>Wireframe · L${n}</span><span>Lender flow</span></div>
-    <div class="hback"><button class="sqbtn" data-act="back" aria-label="Back">${ic('chevron-left',20)}</button><div class="t grow">${title}</div>${n<6?`<span class="cap" style="color:#777">${n} of 5</span>`:''}</div>
+    <div class="hback"><button class="sqbtn" data-act="back" aria-label="Back">${ic('chevron-left',20)}</button><div class="t grow">${title}</div>${n<6?`<span class="cap" style="color:#5C5C5C">${n} of 5</span>`:''}</div>
     ${n<6?`<div class="steps">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div>`:''}
     <div class="why"><b>Why:</b> ${why}</div>
     <div class="scroll"><div class="pad" style="padding-bottom:20px">${inner}</div></div>
@@ -1297,7 +1326,7 @@ S.l2 = () => { const d = draft(); return wf(2,'Check what AI found','AI is a dra
    <div class="wl">Name</div><input class="winp" value="${esc(d.name)}" data-input="draft.name" aria-label="Item name">
    <div class="wl">Category</div><div class="row" style="flex-wrap:wrap;gap:8px">${CATS.filter(c=>c.id!=='kits').map(c=>`<button class="wchip ${d.cat===c.id?'on':''}" data-act="wf" data-k="cat" data-v="${c.id}">${c.label}</button>`).join('')}</div>
    <div class="wl">Parts · becomes the return checklist</div>
-   <div class="wbox" style="padding:6px 12px">${d.parts.map((x,i)=>`<div class="row" style="height:42px;border-bottom:1px solid #E5E5E5"><span class="grow bm">${esc(x)}</span><button data-act="wfdelpart" data-i="${i}" aria-label="Remove ${esc(x)}" style="width:36px;height:36px;display:grid;place-items:center;color:#777">${ic('x',18)}</button></div>`).join('')}
+   <div class="wbox" style="padding:6px 12px">${d.parts.map((x,i)=>`<div class="row" style="height:42px;border-bottom:1px solid #E5E5E5"><span class="grow bm">${esc(x)}</span><button data-act="wfdelpart" data-i="${i}" aria-label="Remove ${esc(x)}" style="width:36px;height:36px;display:grid;place-items:center;color:#5C5C5C">${ic('x',18)}</button></div>`).join('')}
      <form class="row" data-submit="wfaddpart" style="height:46px"><input class="grow" style="border:0;height:40px;background:none" id="newpart" placeholder="+ Add a part the AI missed" aria-label="Add a part"><button class="wchip" style="height:30px">Add</button></form></div>`,
   `<button class="wbtn" data-act="wfgo" data-s="l3" ${d.name.trim()&&d.parts.length?'':'disabled'}>Looks right</button>`); };
 S.l3 = () => { const d = draft(); return wf(3,'Condition & things to know','Damage fights start with “it was already like that”. Flaws on record and house rules up front stop them.',
@@ -1305,7 +1334,7 @@ S.l3 = () => { const d = draft(); return wf(3,'Condition & things to know','Dama
    <div class="wl">Photos or video of any flaws</div>
    <div class="row" style="gap:8px">${Array.from({length:d.flaws},()=>`<div class="wph" style="width:72px;height:72px">photo</div>`).join('')}<button class="wph" style="width:72px;height:72px" data-act="wfflaw" aria-label="Add flaw photo">${ic('camera',20)}</button></div>
    <div class="wl">Things to know</div>
-   ${d.know.map((k,i)=>`<div class="wbox row" style="padding:10px 12px;margin-bottom:8px"><span class="grow bs">• ${esc(k)}</span><button data-act="wfdelknow" data-i="${i}" aria-label="Remove" style="width:32px;height:32px;display:grid;place-items:center;color:#777">${ic('x',16)}</button></div>`).join('')}
+   ${d.know.map((k,i)=>`<div class="wbox row" style="padding:10px 12px;margin-bottom:8px"><span class="grow bs">• ${esc(k)}</span><button data-act="wfdelknow" data-i="${i}" aria-label="Remove" style="width:32px;height:32px;display:grid;place-items:center;color:#5C5C5C">${ic('x',16)}</button></div>`).join('')}
    <form class="row" data-submit="wfaddknow" style="gap:8px"><input class="winp grow" id="newknow" placeholder="e.g. Battery lasts ~40 min" aria-label="Add a house rule"><button class="wchip" style="height:46px">Add</button></form>`,
   `<button class="wbtn" data-act="wfgo" data-s="${d.mode==='give'?'l5':'l4'}">Continue</button>`); };
 S.l4 = () => { const d = draft(); const floors=['Anyone verified','Good Neighbours and above','Neighbourhood Heroes only']; const limits=['No limit','Up to 1 day','Up to 2 days','Up to a week'];
@@ -1319,18 +1348,18 @@ S.l4 = () => { const d = draft(); const floors=['Anyone verified','Good Neighbou
   `<button class="wbtn" data-act="wfgo" data-s="l5">Review</button>`); };
 S.l5 = () => { const d = draft(); return wf(5,'Review and publish','One last look. Pickup defaults to the lender’s own gate, so nobody has to arrange a place.',
   `<div class="wbox"><div class="row" style="gap:12px"><div class="wph" style="width:72px;height:72px;flex:none">${ic('camera',20)}</div><div><div class="h3">${esc(d.name)}</div><div class="cap" style="color:#666">${CATS.find(c=>c.id===d.cat).full} · ${d.cond}${d.kit?' · Kit':''}</div></div></div>
-   ${[['Parts',d.parts.join(', ')],['Things to know',d.know.join(' · ')||'None'],...(d.mode==='give'?[['Type','Giveaway · free, no return']]:[['Who can see it',d.aud+(d.hide.length?` · hidden from ${d.hide.length}`:'')],['Trust floor',d.floor],['Longest lend',d.limit],['Break after return',`${d.buffer} hours`]]),['Pickup','Your gate, A Block']].map(([k,v])=>`<div style="border-top:1px solid #E5E5E5;margin-top:12px;padding-top:10px"><div class="cap" style="color:#777">${k}</div><div class="bs" style="font-weight:600">${esc(v)}</div></div>`).join('')}</div>
+   ${[['Parts',d.parts.join(', ')],['Things to know',d.know.join(' · ')||'None'],...(d.mode==='give'?[['Type','Giveaway · free, no return']]:[['Who can see it',d.aud+(d.hide.length?` · hidden from ${d.hide.length}`:'')],['Trust floor',d.floor],['Longest lend',d.limit],['Break after return',`${d.buffer} hours`]]),['Pickup','Your gate, A Block']].map(([k,v])=>`<div style="border-top:1px solid #E5E5E5;margin-top:12px;padding-top:10px"><div class="cap" style="color:#5C5C5C">${k}</div><div class="bs" style="font-weight:600">${esc(v)}</div></div>`).join('')}</div>
    <p class="cap" style="color:#666;margin-top:12px">Every request still needs your OK. Nothing is auto-accepted.</p>`,
   `<button class="wbtn" data-act="wfpublish">${d.mode==='give'?'Post giveaway':'Publish'}</button>`); };
 S.l6 = () => { const reqs = db.incoming;
   return wf(6,'Requests to you','The lender decides with the facts that matter: who, which capsule, when, and why.',
   reqs.length ? reqs.map(r=>{ const p = person(r.from), l = item(r.itemId);
     return `<div class="wbox" style="margin-bottom:12px"><div class="row"><span class="avatar" style="background:#E5E5E5;color:#333">${p.ini}</span><div class="grow"><div class="ts">${esc(p.name)}</div><div class="cap" style="color:#666">${p.block} · Society verified</div></div><span class="wchip" style="height:26px;font-size:11px;border-radius:999px">${ic('shield-check',13)}${pickCap(p,'borrower')}</span></div>
-      <div class="cap" style="color:#777;margin-top:12px">WANTS</div><div class="ts">${esc(l.name)}</div>
-      <div class="cap" style="color:#777;margin-top:8px">WHEN</div><div class="bs" style="font-weight:600">${slot(r.fromT)} → ${slot(r.untilT)}</div>
+      <div class="cap" style="color:#5C5C5C;margin-top:12px">WANTS</div><div class="ts">${esc(l.name)}</div>
+      <div class="cap" style="color:#5C5C5C;margin-top:8px">WHEN</div><div class="bs" style="font-weight:600">${slot(r.fromT)} → ${slot(r.untilT)}</div>
       <div class="wbox" style="margin-top:10px;background:#F7F7F7;padding:10px 12px"><span class="bs">“${esc(r.msg)}”</span></div>
       ${r.status==='waiting'?`<div class="row" style="gap:8px;margin-top:12px"><button class="wbtn sec" style="height:44px" data-act="lenderReply" data-id="${r.id}" data-v="decline">Decline</button><button class="wbtn sec" style="height:44px" data-act="lenderReply" data-id="${r.id}" data-v="time">New time</button><button class="wbtn" style="height:44px" data-act="lenderReply" data-id="${r.id}" data-v="accept">Accept</button></div>`
-       : `<div class="wchip on" style="margin-top:12px">${r.status==='accepted'?'Accepted · chat to fix the pickup':r.status==='declined'?'Declined · Vikram was told kindly':'New time sent: Tomorrow · 10 AM'}</div>`}</div>`; }).join('')
+       : `<div class="wchip on" style="margin-top:12px">${r.status==='accepted'?'Accepted · chat to fix the pickup':r.status==='declined'?`Declined · ${esc(p.first)} was told kindly`:'New time sent: Tomorrow · 10 AM'}</div>`}</div>`; }).join('')
   : `<div class="wph" style="height:160px">No requests yet.<br>Publish an item, or use Demo controls → “Get a request”.</div>`,
   `<button class="wbtn sec" data-act="home">Done</button>`); };
 
@@ -1422,7 +1451,7 @@ SH.society = () => sheetWrap(`<h2 class="h2" style="margin-top:6px">Your society
   <button class="btn sec full" style="margin:8px 0 8px" data-act="nearbyFromSheet">${db.nearby?'Back to within 500 m':'Explore up to 1 km'}</button>`,{label:'Society'});
 
 SH.call = ({p:pid}) => { const p = person(pid); return sheetWrap(`<div class="col" style="align-items:center;text-align:center;padding:12px 0 8px"><span class="avatar s72">${p.ini}</span><h2 class="h2" style="margin-top:14px">Calling ${esc(p.first)}…</h2><p class="bs c6" style="margin-top:4px">In-app call. Neither of you sees the other’s number.</p>
-  <button class="btn" style="background:var(--d5);color:#fff;margin-top:16px;width:160px" data-act="closeSheet">${ic('phone',18)}End call</button></div>`,{label:'Call'}); };
+  <button class="btn" style="background:var(--red);color:#fff;margin-top:16px;width:160px" data-act="closeSheet">${ic('phone',18)}End call</button></div>`,{label:'Call'}); };
 
 SH.report = ({id}) => { const b = db.borrows.find(b=>b.id===id), it = item(b.itemId), p = person(b.lender), R = ui.rep || (ui.rep = {k:null,step:0,note:''});
   if(R.step===0) return sheetWrap(`<h2 class="h2" style="margin-top:6px">What’s wrong?</h2><p class="bs c6 m0" style="margin-top:6px">Both photo records are attached, so nobody has to argue about what it looked like.</p>
@@ -1445,7 +1474,7 @@ SH.ask = () => { const A = ui.ask || (ui.ask = {text:'',aud:'Everyone',when:'Tom
    {label:'Ask', foot:`<div style="padding:12px 20px 0"><button class="btn pri full" data-act="askPost">Post</button></div>`}); };
 
 SH.give = ({id}) => { const g = db.give.find(x=>x.id===id), p = person(g.by), mine = g.claimedBy==='me';
-  return sheetWrap(`${g.photoData?`<img class="thumb" src="${g.photoData}" alt="" style="width:100%;height:180px">`:photo(g,350,180)}
+  return sheetWrap(`${g.photoData?`<img class="thumb" src="${g.photoData}" alt="" style="width:100%;height:180px">`:photo(g,'100%',180)}
    <div class="row" style="margin-top:14px;justify-content:space-between"><div><h2 class="h2">${esc(g.name)}</h2><div class="cap c6">${g.by==='me'?'Your giveaway':`${esc(p.first)} · ${esc(p.block)}`}</div></div>${g.by==='me'?'':capsule(pickCap(p,'lender'))}</div>
    <div class="note brand" style="margin-top:14px">${ic('gift',16,'style="color:var(--b600)"')}<span>Free, no return, no countdown. The first claim gets it, ${g.by==='me'?'you':esc(p.first)} confirm${g.by==='me'?'':'s'}, and the person collecting taps “Collected”.</span></div>`,
    {label:g.name, foot:`<div style="padding:12px 20px 0">${g.by==='me' ? `<button class="btn sec full" disabled>Waiting for someone to claim it</button>` : !g.claimedBy ? `<button class="btn pri full" data-act="claim" data-id="${id}">Claim it</button>` : mine ? (g.collected?`<button class="btn sec full" disabled>${ic('check',18)}Collected</button>`:`<button class="btn pri full" data-act="collected" data-id="${id}">Collected</button>`) : `<button class="btn full" disabled>Claimed by ${esc(person(g.claimedBy).first)}</button>`}</div>`}); };
@@ -1508,8 +1537,16 @@ function render(){
   lastKey = key;
   if(camScreen()) attachStream();
   const strip2 = app.querySelector('#strip'); if(strip2) strip2.addEventListener('scroll', ()=>{ const i = Math.round(strip2.scrollLeft/strip2.clientWidth); ui.heroIdx=i; const ctr = app.querySelector('#ctr'); if(ctr) ctr.textContent = `${i+1} / 4`; }, {passive:true});
+  markHits();
   renderGuide();
   save();
+}
+function markHits(){
+  document.querySelectorAll('#view button, #view [data-act], #view [role=checkbox], #view [role=switch]').forEach(el=>{
+    if(el.classList.contains('hit') || el.matches('.vh,[hidden]')) return;
+    const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
+    if(r.height < 44 || r.width < 44){ el.classList.add('hit'); if(getComputedStyle(el).position === 'static') el.classList.add('hit-rel'); }
+  });
 }
 
 /* ---------------- camera ---------------- */
@@ -1535,7 +1572,8 @@ function createRequest(itemId, from, until, msg){
   const r = {id:'r'+Date.now()+Math.floor(Math.random()*999), itemId, lender:it.owner, from, until, msg, status:'waiting', at:now()};
   db.requests.push(r); scheduleLender(r); return r;
 }
-function scheduleLender(r){ if(r.lender==='rahul' && r.status==='waiting' && !r.scheduled){ r.scheduled = true; setTimeout(()=>{ const x = db.requests.find(q=>q.id===r.id); if(x && x.status==='waiting') acceptReq(x); }, 3000); } }
+function scheduleLender(r){ if(r.status==='waiting' && !r.scheduled){ r.scheduled = true; setTimeout(()=>{ const x = db.requests.find(q=>q.id===r.id); if(x && x.status==='waiting') acceptReq(x); }, r.lender==='rahul' ? 3000 : 7000); } }
+function ntoast(k, text, icon){ if(prefs().notif[k] !== false) toast(text, icon); }
 function acceptReq(r){
   r.status='accepted'; r.acceptedAt=now(); r.unseen=true;
   const p = person(r.lender), it = item(r.itemId);
@@ -1543,12 +1581,12 @@ function acceptReq(r){
   ch.push({t:'sys',text:`${p.first} accepted your request · ${hm(now())}`,at:now()});
   ch.push({t:'in',text: r.itemId==='drill' ? `Hey ${PEOPLE.me.first}! Sure, I’m home after 6. Come to the ${p.block} gate and call me from the app.` : `Hi ${PEOPLE.me.first}! Sure, it’s yours for those times. Come to the ${p.block} gate and call me from the app.`, at:now()});
   addUpdate(`${p.first} accepted your request for the ${it.short}.`, 'check');
-  toast(`${p.first} accepted your request`, 'check'); render();
+  ntoast('acc', `${p.first} accepted your request`, 'check'); render();
 }
 function sendMsg(pid, text){
   const ch = db.chats[pid] || (db.chats[pid]=[]); ch.push({t:'out',text,at:now()});
   const autoKey = 'auto_'+pid;
-  if(!db.flags[autoKey]){ db.flags[autoKey]=true; ui.typing = pid; setTimeout(()=>{ ui.typing=null; const hasDrill = db.requests.some(r=>r.lender==='rahul'&&r.itemId==='drill'); ch.push({t:'in',text: pid==='rahul'&&hasDrill ? 'The charger and all 6 bits are in the box 👍' : 'Sounds good 👍', at:now()}); if(cur().s==='chat') render(); else toast(`New message from ${person(pid).first}`,'message-circle'); save(); }, 1600); }
+  if(!db.flags[autoKey]){ db.flags[autoKey]=true; ui.typing = pid; setTimeout(()=>{ ui.typing=null; const hasDrill = db.requests.some(r=>r.lender==='rahul'&&r.itemId==='drill'); ch.push({t:'in',text: pid==='rahul'&&hasDrill ? 'The charger and all 6 bits are in the box 👍' : 'Sounds good 👍', at:now()}); if(cur().s==='chat') render(); else ntoast('chat', `New message from ${person(pid).first}`,'message-circle'); save(); }, 1600); }
   render();
 }
 function startBorrow(reqId){
@@ -1561,7 +1599,7 @@ function startBorrow(reqId){
   return b;
 }
 function finishReturn(bid){
-  const b = db.borrows.find(b=>b.id===bid); b.returnedAt = now(); b.onTime = b.returnedAt <= b.due; b.returnPhoto = ui.ret.photo; b.status='returned';
+  const b = db.borrows.find(b=>b.id===bid); b.returnedAt = now(); b.onTime = b.returnedAt <= b.due; b.returnPhoto = ui.ret.photo; b.status='returned'; const rq = db.requests.find(r=>r.id===b.reqId); if(rq) rq.status='returned';
   const it = item(b.itemId), p = person(b.lender);
   if(b.onTime && b.mine && !db.earned.includes('Always On Time')){ db.earned.push('Always On Time'); b.newCap='Always On Time'; }
   db.shared += 1;
@@ -1598,7 +1636,7 @@ A.sendReq = () => { const R = ui.req; const r = createRequest(R.itemId, R.from, 
 A.capsheet = d => openSheet('caps',{p:d.p, role:d.role});
 A.closeSheet = () => closeSheet();
 A.chat = d => { db.requests.forEach(r=>{ if(r.lender===d.p) r.unseen=false; }); if(!db.chats[d.p]) db.chats[d.p]=[]; go('chat',{p:d.p}); };
-A.call = d => openSheet('call',{p:d.p});
+A.call = d => { if(!prefs().calls){ toast('In-app calls are off. Turn them on in Profile → Phone number.','phone'); return; } openSheet('call',{p:d.p}); };
 A.pickup = d => { ui.cam = {parts:[],shot:null,shotAt:null}; go('camera',{mode:'pickup',id:d.id}); startCam(); };
 A.shoot = () => shoot();
 A.retake = () => { ui.cam.shot=null; ui.cam.shotAt=null; render(); startCam(); };
@@ -1611,7 +1649,8 @@ A.extPick = d => { ui.ext.k = d.k; render(); };
 A.extPickT = d => { ui.ext.pickT = +d.t; render(); };
 A.extAsk = d => { const b = db.borrows.find(b=>b.id===d.id), p = person(b.lender), E = ui.ext; const add = E.k==='pick' ? E.pickT-b.due : E.k==='3h'?3*H:DAY; b.extReq = add; ui.sheet=null; render(); toast(`Asked ${p.first} for more time`,'send');
   (db.chats[b.lender]||(db.chats[b.lender]=[])).push({t:'sys',k:'info',icon:'clock',text:`You asked to keep it until ${longTxt(b.due+add)}`,at:now()});
-  setTimeout(()=>{ const x = db.borrows.find(q=>q.id===b.id); if(!x||!x.extReq) return; x.due += x.extReq; x.extReq = null; db.chats[x.lender].push({t:'sys',text:`${p.first} said yes · new return ${longTxt(x.due)}`,at:now()}); addUpdate(`${p.first} said yes to more time. New return ${longTxt(x.due)}.`,'check'); toast(`${p.first} said yes. New return ${longTxt(x.due)}`,'check'); render(); }, 3200); };
+  setTimeout(()=>approveExt(b.id), 3200); };
+function approveExt(bid){ const x = db.borrows.find(q=>q.id===bid); if(!x||!x.extReq) return; const p = person(x.lender); x.due += x.extReq; x.extReq = null; (db.chats[x.lender]||(db.chats[x.lender]=[])).push({t:'sys',text:`${p.first} said yes · new return ${longTxt(x.due)}`,at:now()}); addUpdate(`${p.first} said yes to more time. New return ${longTxt(x.due)}.`,'check'); ntoast('acc',`${p.first} said yes. New return ${longTxt(x.due)}`,'check'); render(); }
 A.etaSheet = d => openSheet('eta',{id:d.id});
 A.etaSend = d => { const b = db.borrows.find(b=>b.id===d.id), p = person(b.lender); (db.chats[b.lender]||(db.chats[b.lender]=[])).push({t:'sys',k:'info',icon:'clock',text:`Running late · new ETA ${hm(+d.t)}`,at:now()}); b.eta = +d.t; ui.sheet=null; render(); toast(`${p.first} got your new ETA: ${hm(+d.t)}`,'send'); };
 A.returnStart = d => { ui.ret = {parts:[], photo:null, at:null, waiting:false}; ui.sheet=null; ui.stack.push({s:'ret',p:{id:d.id}}); ui.cam = {parts:[],shot:null}; go('camera',{mode:'return',id:d.id}); startCam(); };
@@ -1662,7 +1701,12 @@ A.lenderInbox = () => go('l6');
 A.lenderReply = d => { const r = db.incoming.find(x=>x.id===d.id); r.status = d.v==='accept'?'accepted':d.v==='decline'?'declined':'time'; const p = person(r.from);
   if(d.v==='accept'){ (db.chats[r.from]||(db.chats[r.from]=[])).push({t:'sys',text:`You accepted ${p.first}’s request`,at:now()}); }
   render(); toast(d.v==='accept'?`Accepted. ${p.first} can now see your flat number.`:d.v==='decline'?`Declined. ${p.first} is told kindly, no reason needed.`:`Suggested Tomorrow · 10 AM to ${p.first}`, d.v==='accept'?'check':'send'); };
-function incomingReq(listingId){ const l = item(listingId) || db.myListings[0]; if(!l) return; db.incoming.unshift({id:'in'+Date.now(),from:'vikram',itemId:l.id,fromT:at(1,10),untilT:at(1,19),msg:`Hi! I just moved into D Block. Could I borrow the ${l.name.toLowerCase()} tomorrow? I’ll return it by evening.`,status:'waiting'}); addUpdate(`Vikram (New Neighbour) wants to borrow your ${l.name.toLowerCase()}.`,'inbox'); toast(`Vikram wants to borrow your ${l.name.toLowerCase()}`,'message-circle'); render(); }
+function incomingReq(listingId){ const l = item(listingId) || db.myListings[0]; if(!l) return;
+  const from = ['vikram','neha','priya','arjun'].find(id=>!prefs().hiddenFrom.includes(id));
+  if(!from){ toast('Everyone is on your Hidden from list, so no request arrived','shield-check'); return; }
+  const p = person(from), nm = l.name.toLowerCase();
+  db.incoming.unshift({id:'in'+Date.now(),from,itemId:l.id,fromT:at(1,10),untilT:at(1,19),msg: from==='vikram' ? `Hi! I just moved into D Block. Could I borrow the ${nm} tomorrow? I’ll return it by evening.` : `Hi! Could I borrow the ${nm} tomorrow? I’ll return it by evening.`,status:'waiting'});
+  addUpdate(`${p.first} (${pickCap(p,'borrower')||'Neighbour'}) wants to borrow your ${nm}.`,'inbox'); ntoast('req', `${p.first} wants to borrow your ${nm}`,'message-circle'); render(); }
 A.sugg = d => { const r = db.requests.find(r=>r.id===d.id); if(d.v==='yes'){ r.from=r.sFrom; r.until=r.sUntil; acceptReq(r); } else { r.status='declined'; render(); } };
 
 /* onboarding actions */
@@ -1807,6 +1851,7 @@ setInterval(() => { const a = db.borrows.filter(b=>b.status==='active'); if(cur(
 
 /* resume pending simulated lenders after reload */
 db.requests.forEach(r => { r.scheduled = false; scheduleLender(r); });
+db.borrows.forEach(b => { if(b.extReq) setTimeout(()=>approveExt(b.id), 2500); });
 const h = (location.hash||'').replace('#','').toUpperCase();
 if(h==='DEMO'){ render(); openSheet('screens'); } else if(JUMPS.some(([k])=>k===h)) jump(h); else if(!db.onboarded){ ui.stack=[{s:'onb',p:{step:'welcome'}}]; render(); } else render();
 window.addEventListener('resize', renderGuide);
