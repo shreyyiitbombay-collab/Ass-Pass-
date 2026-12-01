@@ -453,8 +453,8 @@ body{background:
 .btn:disabled,.btn.dis{background:var(--sunk)!important;color:var(--i400)!important;box-shadow:none!important}
 
 /* ===== onboarding ===== */
-.obcollage{position:relative;height:340px;margin:0 -4px}
-.obcollage .oc{position:absolute;width:142px;height:124px;border-radius:24px;padding:7px;box-shadow:0 14px 30px rgba(28,24,38,.14)}
+.obcollage{position:relative;width:100%;aspect-ratio:358/272}
+.obcollage .oc{position:absolute;width:29%;height:auto;aspect-ratio:1.145;border-radius:22px;padding:6px;box-shadow:0 14px 30px rgba(28,24,38,.14)}
 .obcollage .oc img{width:100%;height:100%;border-radius:17px;object-fit:cover;background:#fff}
 .obcollage .oc img.contain{object-fit:contain;padding:6px}
 .otp{position:relative;display:flex;gap:8px}
@@ -511,7 +511,6 @@ textarea::placeholder,input::placeholder{color:var(--i500)}
 .fc .c4,.fpost .c4{color:var(--i600)}
 .composer input{min-width:0}
 [hidden]{display:none!important}
-@media (max-height:760px){.obcollage{zoom:.76}}
 @media (max-width:520px){.toast{top:calc(var(--sat) + 10px)}}
 
 /* ===== fixes: nothing may be pushed off the bottom of a short phone screen ===== */
@@ -531,7 +530,7 @@ textarea::placeholder,input::placeholder{color:var(--i500)}
 @media (max-width:520px){
   .celeb>button[data-act="skipConfetti"]{top:calc(var(--sat) + 6px)!important}
 }
-@media (max-height:620px){.obcollage{zoom:.56}.wordmark{font-size:44px!important;line-height:48px!important}}
+@media (max-height:620px){.obcollage{width:80%;margin:0 auto}.wordmark{font-size:44px!important;line-height:48px!important}}
 </style>
 </head>
 <body>
@@ -1191,11 +1190,11 @@ S.onb = ({step='welcome'}) => {
   welcome: () => `<div class="screen">${SB()}
     <div class="scroll"><div class="pad" style="padding-top:6px">
       <div class="obcollage" aria-hidden="true">
-        <div class="oc bg-lime" style="left:4px;top:34px;transform:rotate(-8deg)"><img src="${IMG.drill}" alt=""></div>
-        <div class="oc bg-sun" style="left:122px;top:0;transform:rotate(4deg);z-index:2"><img src="${IMG.catan}" alt="" class="contain"></div>
-        <div class="oc bg-coral" style="right:4px;top:36px;transform:rotate(9deg)"><img src="${IMG.ikigai}" alt="" class="contain"></div>
-        <div class="oc bg-lilac" style="left:40px;top:176px;transform:rotate(-4deg)"><img src="${IMG.tent}" alt=""></div>
-        <div class="oc bg-lime" style="right:30px;top:196px;transform:rotate(6deg)"><img src="${IMG.speaker}" alt=""></div>
+        <div class="oc bg-lime" style="left:2%;top:12%;transform:rotate(-8deg)"><img src="${IMG.drill}" alt=""></div>
+        <div class="oc bg-sun" style="left:35.5%;top:0;transform:rotate(4deg);z-index:2"><img src="${IMG.catan}" alt="" class="contain"></div>
+        <div class="oc bg-coral" style="left:69%;top:9%;transform:rotate(9deg)"><img src="${IMG.ikigai}" alt="" class="contain"></div>
+        <div class="oc bg-lilac" style="left:13%;top:52%;transform:rotate(-4deg)"><img src="${IMG.tent}" alt=""></div>
+        <div class="oc bg-lime" style="left:57%;top:56%;transform:rotate(6deg)"><img src="${IMG.speaker}" alt=""></div>
       </div>
       <div class="wordmark" style="font-size:54px;line-height:58px;margin-top:14px">AAS PAAS</div>
       <p class="h2" style="margin:6px 0 0;font-size:22px;line-height:28px">Borrow it from next door.</p>
